@@ -1,0 +1,1 @@
+{"run_name": "stage2_bm25", "chunking": "whole", "retriever": "bm25", "k1": 0.8, "b": 0.9}

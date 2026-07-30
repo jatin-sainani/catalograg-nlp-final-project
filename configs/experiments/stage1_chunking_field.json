@@ -1,0 +1,1 @@
+{"run_name": "stage1_dense_field_minilm", "chunking": "field", "retriever": "dense", "embedding_model": "minilm"}

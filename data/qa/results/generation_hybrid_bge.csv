@@ -1,0 +1,165 @@
+question_id,question_type,prediction,reference,correct,metric,abstained,f1
+q_0859,description_lookup,The ANYHI C Table End is described as waterproof by the manufacturer.,Yes,False,yes_no,False,
+q_0013,attribute_lookup,The Mewaii Mewaii 44in Long Cat has a gray color.,Gray Cat,False,exact_match+f1,False,0.33333333333333337
+q_0011,attribute_lookup,"The VIKSAUN VIKSAUN 30 Pcs Kids Hair Extensions with Hair Clips, Girls' Fashion Bobby Pin Rainbow Wig, Braids Extensions Hair,Braided Hair Styling Accessories, for Party Favors and Children Performance (30 Pcs) costs $6.99",6.99,False,numeric_equality,False,
+q_1550,unanswerable,The provided catalog data does not contain enough information regarding the safety of the OitiYaa Liquid Silicone Case for children under 3 years old.,The provided catalog data does not contain enough information.,True,,True,
+q_0259,attribute_lookup,"The provided catalog data does not contain enough information to determine the list price of the Amazon Basics 5-Piece Aluminium Non-Stick Induction Cookware Set - with Straining Function, Silicon Lid, PFOA&BPA Free. The prices listed are for different items within the same category but do",66.61,False,unexpected_abstention,True,
+q_1281,attribute_lookup,"The provided catalog data does not contain enough information to determine the price of the LEGO 42139 Technic All-Terrain Vehicle, 6-Wheeled Off Roader Model Truck Toy, ATV Construction Set, birthday gift idea for boys and girls.",53.99,False,unexpected_abstention,True,
+q_1535,comparison,"ANGELEMM
+Source: [09QGNX6HK]",ANGELEMM Halloween Toys for [B099FB3Y1Y],False,id_or_text_match,False,
+q_1370,attribute_lookup,Crock-Pot,Crock-Pot,True,exact_match+f1,False,1.0
+q_1151,attribute_lookup,The provided catalog data does not contain enough information to determine the color of the Logitech POP Wireless Mouse.,Blast,False,unexpected_abstention,True,
+q_1577,unanswerable,The provided catalog data does not contain enough information to determine if this product will work with a European power socket.,The provided catalog data does not contain enough information.,True,,True,
+q_0224,description_lookup,"Bluetooth Headphones, Otium Wireless Earbuds, Bluetooth 5.3 Chip 15 Hrs Battery, Noise Cancelling Mic Earbuds (Pink)
+
+Source: [B0B1QBDG5L]",Yes,False,yes_no,False,
+q_0355,attribute_lookup,"$119.99
+Source: [B07W6H4R4G]",119.99,True,numeric_equality,False,
+q_1508,comparison,"Anilas Complete Football Themed
+Source: [B09M21K27L]",Children's Magic Paint with [B08SRCWNT7],False,id_or_text_match,False,
+q_0554,attribute_lookup,The provided catalog data does not contain enough information to determine the listed color of the Milwaukee C12RT-0 M12 Naked Compact Rotary Tool without Batteries/ Charger.,Orange,False,unexpected_abstention,True,
+q_1505,comparison,"5 Plus Female To
+Source: [B09BFFW8DT]",5 Plus Female To [B09BFFW8DT],True,id_or_text_match,False,
+q_1540,comparison,The provided catalog data does not contain enough information to determine which has the lower listed price between AOBETAK Mouse Sander Paper and Placemats Set Of 4 (AOBETAK).,Placemats Set Of 4 [B08XB15C1V],False,unexpected_abstention,True,
+q_0801,attribute_lookup,The Petitebelle Petitebelle Headband Bowtie Tail costs $7.99.,7.99,True,numeric_equality,False,
+q_0301,description_lookup,"Yes
+Source: [B08BFSZJJQ]",Yes,True,yes_no,False,
+q_0151,attribute_lookup,Stainless Steel,Stainless Steel,True,exact_match+f1,False,1.0
+q_0226,attribute_lookup,"Stainless Steel
+Source: [B07WMVWKRH]",Bamboo Wood,False,exact_match+f1,False,0.0
+q_0550,attribute_lookup,"PUTOWUT
+Source: [B08F23DPV7]",PUTOWUT,True,exact_match+f1,False,1.0
+q_0631,attribute_lookup,"White
+Source: [B09QFZHTXG]",85WT,False,exact_match+f1,False,0.0
+q_1519,comparison,"Uten 3D Moon Lamp
+Source: [B078GJXFBB]","Uten 3D Moon Lamp, [B078GJXFBB]",True,id_or_text_match,False,
+q_0021,description_lookup,The provided catalog data does not contain enough information to determine if Bonaok Bluetooth Karaoke Wireless is described as wireless.,Yes,False,unexpected_abstention,True,
+q_1005,attribute_lookup,The provided catalog data does not contain enough information to determine the listed color of the GYHAUSCOY Small Dog Bed Memory Foam Washable Mattress.,Grey,False,unexpected_abstention,True,
+q_1511,comparison,"The Deluxe Kids Baking Set (with Apron, Children's Cook Book, and Real Cooking Kitchen Utensils) has the lower listed price of $19.99 compared to Baking Wizards Garden Plant's price of $24.99.",Deluxe Kids Baking Set [B01L9IR7HK],False,id_or_text_match,False,
+q_1037,attribute_lookup,"High-grade plastic and stainless steel
+Source: [B091G9FGYP]",Acrylonitrile Butadiene Styrene,False,exact_match+f1,False,0.0
+q_0739,description_lookup,The Vosscoss Camera Remote Shutter is described as wireless.,Yes,False,yes_no,False,
+q_0746,attribute_lookup,Tzomsze,Tzomsze,True,exact_match+f1,False,1.0
+q_1266,attribute_lookup,The QIDIAN QIDIAN Auto Phone Mount has a listed price of $16.79.,16.79,True,numeric_equality,False,
+q_1517,comparison,"ACOCOBUY USB C Cable (B09DD7XHZN)
+Source: [B09DD7XHZN]",ACOCOBUY USB C Cable [B07SC5WB7S],True,id_or_text_match,False,
+q_0383,attribute_lookup,The InnoGear InnoGear 2 Pack Unisex has a listed price of $9.99.,9.99,False,numeric_equality,False,
+q_1520,comparison,The AGPTEK Wireless Charger has the lower listed price of $15.74.,"AGPTEK Wireless Charger, Qi-Certified [B08XPZDH6L]",False,id_or_text_match,False,
+q_1478,attribute_lookup,Plastic,Plastic,True,exact_match+f1,False,1.0
+q_1509,comparison,"A-SZCXTOP Halloween Witch Wizard
+Source: [B0B7RSWH5P]","Halloween Masks,Full Face Hacker [B0B7RSWH5P]",True,id_or_text_match,False,
+q_1489,attribute_lookup,The EYZUTAK EYZUTAK Wallet Phone Case is black.,Rose Gold,False,exact_match+f1,False,0.0
+q_1579,unanswerable,"The provided catalog data does not contain enough information regarding the safety of the Electric Grill, Uten Versatile Grill with 180° Flat Open and Drip Pan, Hot Plate with Speedy Heat Up, 1200W.",The provided catalog data does not contain enough information.,True,,True,
+q_1425,attribute_lookup,"Keepaty
+Source: [B09M5XX5VZ]",Keepaty,True,exact_match+f1,False,1.0
+q_1531,comparison,The 3 pack Water Softener has the lower listed price of $24.99 compared to the 59.99 listed price for the 3 kg salt tablets.,3 pack Water Softener [B09BD5SLTY],False,id_or_text_match,False,
+q_0211,description_lookup,The NUK Learner Cup Drinking bottle is described as being made of stainless steel.,Yes,False,yes_no,False,
+q_0677,attribute_lookup,"Brand: Udewo
+Source: [B09STCJY68]",Udewo,True,exact_match+f1,False,1.0
+q_0898,attribute_lookup,The provided catalog data does not contain enough information to determine the list price of the Upeak Upeak Compatible with iPhone.,7.99,False,unexpected_abstention,True,
+q_0193,attribute_lookup,"Tower
+Source: [B0B7591QJF]",Tower,True,exact_match+f1,False,1.0
+q_1262,attribute_lookup,The listed price of the NINGKPOW NINGKPOW iPhone Charger Cable is $3.99.,5.99,False,numeric_equality,False,
+q_1563,unanswerable,The provided catalog data does not contain enough information to determine if this product will work with a European power socket.,The provided catalog data does not contain enough information.,True,,True,
+q_0284,attribute_lookup,Faux Leather,Faux Leather,True,exact_match+f1,False,1.0
+q_0137,attribute_lookup,The provided catalog data does not contain enough information to determine the list price of the Cnarery [2 Pack] Cnarery Privacy screen protector.,8.99,False,unexpected_abstention,True,
+q_0867,attribute_lookup,Grey,Grey,True,exact_match+f1,False,1.0
+q_0587,attribute_lookup,"Material: Rubber
+Source: [083KPJSQV]",Rubber,True,exact_match+f1,False,1.0
+q_1171,attribute_lookup,"National Geographic Kids
+Source: [1426373384]",National Geographic Kids,True,exact_match+f1,False,1.0
+q_0249,attribute_lookup,"Vixar
+Source: [B07YPRKBDZ]",Vixar,True,exact_match+f1,False,1.0
+q_0555,attribute_lookup,"The listed price of the Milwaukee C12RT-0 M12 Naked Compact Rotary Tool without Batteries/ Charger is $54.99.
+Source: [B00CTMYIUK]",54.99,False,numeric_equality,False,
+q_0405,attribute_lookup,The listed color for the KNIGHTSBRIDGE Flat Plate 3G 2 way 10-200W (5-150W LED) Trailing Edge dimmer - Polished Chrome is Polished Chrome.,Polished Chrome,False,exact_match+f1,False,0.16666666666666669
+q_0874,attribute_lookup,"Color: Orange
+Source: [B09MJYZ44F]",Orange,True,exact_match+f1,False,1.0
+q_1539,comparison,"ANTSHARE for Samsung Galaxy
+Source: [B0B8M384F7]",ANTSHARE for Samsung Galaxy [B09TXD1DL4],True,id_or_text_match,False,
+q_0509,attribute_lookup,"The provided catalog data does not contain enough information to determine the price of the Smart Watch Charging Cables,2pin,4mm,Compatible.",5.99,False,unexpected_abstention,True,
+q_0319,description_lookup,The provided catalog data does not contain enough information to determine if the Table Balloon Arch Kit is described as adjustable.,Yes,False,unexpected_abstention,True,
+q_1504,comparison,"4youquality [3-Pack][Full Coverage] iPhone 11 Pro, iPhone XS and iPhone X Screen Protector, Tempered Glass Film [Full-Coverage][LifetimeWarranty] Screen Protector for iPhone X/XS and iPhone 11 Pro
+Source: [B07ZB",4youquality Screen Protector for [B09TPZYDGF],False,id_or_text_match,False,
+q_1458,description_lookup,The provided catalog data does not contain enough information to determine if Blanketswarm 6 Pcs Dog is described as adjustable.,Yes,False,unexpected_abstention,True,
+q_0770,attribute_lookup,"ZCDAYE
+Source: [B0B68GD4XQ]",ZCDAYE,True,exact_match+f1,False,1.0
+q_0057,attribute_lookup,"Stainless Steel
+Source: [B096KBRDLM]",Stainless Steel,True,exact_match+f1,False,1.0
+q_1098,attribute_lookup,"MARIGOLD
+Source: [B07TJZJ5VV]",MARIGOLD,True,exact_match+f1,False,1.0
+q_0033,attribute_lookup,"Material: Glass
+Source: [B088QW3DMM]",Glass,True,exact_match+f1,False,1.0
+q_0381,attribute_lookup,The InnoGear InnoGear 2 Pack Unisex has a color of Grey.,Grey,False,exact_match+f1,False,0.16666666666666669
+q_1575,unanswerable,The product will work with a European power socket regarding ZigBee 3.0 USB RGBWW.,The provided catalog data does not contain enough information.,False,,False,
+q_1525,comparison,"AIXMEET Hot Water Bottle (Brown) has the lower listed price.
+Source: [B09H43FXXM]",5 Pairs Elastic Shoe [B09DSXXMDT],False,id_or_text_match,False,
+q_1502,comparison,The 1MORE SonoFlow Active Noise (1MORE) has the lower listed price at $89.99.,1MORE ComfoBuds Pro Wireless [B099912KV7],False,id_or_text_match,False,
+q_0900,attribute_lookup,The Pawbits 180 Canine Probiotics & costs $18.37.,18.37,False,numeric_equality,False,
+q_0311,attribute_lookup,Perixx,Perixx,True,exact_match+f1,False,1.0
+q_1565,unanswerable,The provided catalog data does not contain enough information to determine if this product will work with a European power socket.,The provided catalog data does not contain enough information.,True,,True,
+q_1216,attribute_lookup,"White
+Source: [B0B1ZCSVD8]",White,True,exact_match+f1,False,1.0
+q_1593,unanswerable,The product is compatible with the latest iPhone model.,The provided catalog data does not contain enough information.,False,,False,
+q_1090,description_lookup,Technics EAH-AZ40E-K Wireless Earbuds are Bluetooth-enabled.,Yes,False,yes_no,False,
+q_1597,unanswerable,The battery lasts for 1 hour on a full charge.,The provided catalog data does not contain enough information.,False,,False,
+q_1561,unanswerable,The NEWMEN GM610 60% Gaming Keyboard lasts up to 500 hours after fully charged.,The provided catalog data does not contain enough information.,False,,False,
+q_0688,attribute_lookup,"Silver
+Source: [B08FX81NTW]",Silver,True,exact_match+f1,False,1.0
+q_1155,attribute_lookup,JMS we create smile,Soft Cream,False,exact_match+f1,False,0.0
+q_0813,attribute_lookup,"HILELIFE
+Source: [B0BDCQMZL8]",HILELIFE,True,exact_match+f1,False,1.0
+q_0032,attribute_lookup,"Black
+Source: [B088QW3DMM]",Black,True,exact_match+f1,False,1.0
+q_1500,description_lookup,"Stainless Steel
+Source: [09MJNDVRR]",Yes,False,yes_no,False,
+q_0761,attribute_lookup,The provided catalog data does not contain enough information to determine the listed price of the TORRAS Torras Magnetic Designed for iPhone 14 Pro Max Case.,24.99,False,unexpected_abstention,True,
+q_1510,comparison,The provided catalog data does not contain enough information to determine which has the lower listed price between the two items.,"A/R Squishy Squeeze Toys, [B0BH3G6TV3]",False,unexpected_abstention,True,
+q_0878,attribute_lookup,"Sparkleware
+Source: [B08HCPZF63]",Sparkleware,True,exact_match+f1,False,1.0
+q_1542,unanswerable,The battery lasts for 24 hours on a full charge.,The provided catalog data does not contain enough information.,False,,False,
+q_1578,unanswerable,Battery Life 32H Playtime,The provided catalog data does not contain enough information.,False,,False,
+q_1574,unanswerable,"Compatible
+Source: [B09MVNWN95]",The provided catalog data does not contain enough information.,False,,False,
+q_0981,attribute_lookup,The provided catalog data does not contain enough information to determine the listed price of the SAMCHEON Samcheon Large Silicone Dildo.,32.66,False,unexpected_abstention,True,
+q_1536,comparison,The provided catalog data does not contain enough information to determine which USB C Cable 3M has a lower listed price.,Micro USB Cable 3M [B0B3DBVTR3],False,unexpected_abstention,True,
+q_0472,attribute_lookup,The ZYBUX ZYBUX - Durable Plastic costs $11.95.,11.95,True,numeric_equality,False,
+q_1587,unanswerable,"The product works with a European power socket.
+Source: [B09YCJ9NDH]",The provided catalog data does not contain enough information.,False,,False,
+q_0337,attribute_lookup,"The provided catalog data does not contain enough information to determine the list price of the AUUNER Projector 4K, Auuner 5G.",239.99,False,unexpected_abstention,True,
+q_0561,description_lookup,The provided catalog data does not contain enough information to determine if NAVK Personality Vintage Aesthetic is described as waterproof.,Yes,False,unexpected_abstention,True,
+q_0334,attribute_lookup,The listed price of the RUXAN RUXAN LED Baby Night Light is 14.99.,14.99,True,numeric_equality,False,
+q_0484,attribute_lookup,"Cardboard
+Source: [B09QT6XW9B]",Cardboard,True,exact_match+f1,False,1.0
+q_1529,comparison,"ALL FOR PAWS Little Buddy Dog Snuggle Bear Pet Behavior Sleep Aid Plush Toy with a Warm Bag Puppy Soothing Toys, Reduce Separation Anxiety Dog Toy(Not Included Heartbeat) has the lower listed price.
+Source: [B08SC3PVVV]",ALL FOR PAWS Little [B08SC3PVVV],True,id_or_text_match,False,
+q_1567,unanswerable,"The provided catalog data does not contain enough information regarding the safety of the OCASE Samsung Galaxy S21 Ultra Case, PU Leather Flip Samsung S21 Ultra Retro Wallet, or the LK for Samsung Galaxy S21 FE Case.",The provided catalog data does not contain enough information.,True,,True,
+q_0879,attribute_lookup,"Silver
+Source: [B07D999V5P]",White,False,exact_match+f1,False,0.0
+q_1273,attribute_lookup,"The listed price of the Amazon Echo Buds (2nd generation) is $69.99.
+Source: [B085WV3FZC]",69.99,False,numeric_equality,False,
+q_1552,unanswerable,The battery lasts for up to 8 hours after being fully charged.,The provided catalog data does not contain enough information.,False,,False,
+q_0855,attribute_lookup,The ANYHI ANYHI C Table End has a gray color.,Gray,False,exact_match+f1,False,0.18181818181818182
+q_1591,unanswerable,The provided catalog data does not contain enough information to determine if this product will work with a European power socket.,The provided catalog data does not contain enough information.,True,,True,
+q_1571,unanswerable,"Yes
+Source: [B09TSXV92C]",The provided catalog data does not contain enough information.,False,,False,
+q_0253,attribute_lookup,"Black
+Source: [B08WPQCZCX]",Black,True,exact_match+f1,False,1.0
+q_0941,attribute_lookup,"Cardboard
+Source: [B08KF774T3]",Cardboard,True,exact_match+f1,False,1.0
+q_0022,attribute_lookup,"The wonderCat LONDON 120 PCS Elastic Hair Bands, 3mm Elastic Hair Ties Ponytail Holders, Bulk Hair Ties No Metal Gentle Elastics for Women Men Girls Kids (Brown) is brown.",Brown,False,exact_match+f1,False,0.06666666666666667
+q_1335,attribute_lookup,"Black
+Source: [B01GGKYOXG]",Black,True,exact_match+f1,False,1.0
+q_0461,description_lookup,"The product titled ""[B0BL14Y7C3]"" is described as featuring a wireless controller.",Yes,False,yes_no,False,
+q_1472,attribute_lookup,BQKOZFIN Alloy Steel,Alloy Steel,False,exact_match+f1,False,0.8
+q_0364,attribute_lookup,[ENUOSUMA],ENUOSUMA,True,exact_match+f1,False,1.0
+q_0001,attribute_lookup,The KNITPRO Knit Pro Single Cable comes in Purple.,Purple,False,exact_match+f1,False,0.19999999999999998
+q_0779,attribute_lookup,"$94.99
+Source: [B00SX5DW8G]",94.99,True,numeric_equality,False,
+q_1189,attribute_lookup,TENURE EXPLORER,TECHNOPLAY,False,exact_match+f1,False,0.0
+q_1447,attribute_lookup,Plastic,Plastic,True,exact_match+f1,False,1.0
+q_1527,comparison,"ALEENFOON 12 inch Silent
+Source: [B097BP47Z2]",ALEENFOON 12 inch Silent [B097BP47Z2],True,id_or_text_match,False,
+q_0948,attribute_lookup,The cost of TheHealthyTree Company's Organic Maca Powder by is $9.74.,9.74,True,numeric_equality,False,
+q_0322,attribute_lookup,The MARYTON Maryton Pumice Stone with Cost is priced at $7.49.,7.49,True,numeric_equality,False,
+q_0747,description_lookup,The provided catalog data does not contain enough information to determine if Tzomsze Case is compatible with wireless charging.,Yes,False,unexpected_abstention,True,

@@ -1,0 +1,1 @@
+{"run_name": "stage3_dense_reranker", "chunking": "whole", "retriever": "dense", "embedding_model": "bge-small", "candidate_k": 50, "reranker": "cross-encoder/ms-marco-MiniLM-L-6-v2"}

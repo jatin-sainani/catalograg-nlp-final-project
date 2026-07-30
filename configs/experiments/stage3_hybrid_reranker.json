@@ -1,0 +1,1 @@
+{"run_name": "stage3_hybrid_reranker", "chunking": "whole", "retriever": "hybrid", "embedding_model": "bge-small", "k1": 0.8, "b": 0.9, "candidate_k": 50, "rrf_c": 60, "reranker": "cross-encoder/ms-marco-MiniLM-L-6-v2"}

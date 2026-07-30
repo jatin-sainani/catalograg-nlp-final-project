@@ -1,0 +1,1 @@
+{"run_name": "stage2_hybrid_bge", "chunking": "whole", "retriever": "hybrid", "embedding_model": "bge-small", "k1": 0.8, "b": 0.9, "candidate_k": 50, "rrf_c": 60}

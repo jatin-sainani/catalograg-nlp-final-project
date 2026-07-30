@@ -1,0 +1,8 @@
+metric,value
+recall@1,0.84
+recall@3,0.94
+recall@5,0.96
+recall@10,0.99
+recall@20,1.0
+mrr,0.8926547619047618
+n_questions,100

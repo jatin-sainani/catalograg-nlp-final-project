@@ -1,0 +1,1 @@
+{"run_name": "stage2_dense_minilm", "chunking": "whole", "retriever": "dense", "embedding_model": "minilm"}
