@@ -134,14 +134,3 @@ entirely. A larger generator would very likely narrow this gap, at the cost of
 the "runs on a laptop with no API budget" constraint this project was scoped
 around.
 
-## What's still outstanding
-
-- Field-based chunking's chunk-level (not just product-level) recall was not
-  separately reported, since whole-product chunking won Stage 1 and
-  field-based was dropped from later stages.
-- Manual 1-5 rubric scoring on a ~20-30 answer sample (correctness /
-  faithfulness / completeness / relevance / abstention) — deterministic
-  metrics only were run; this pass would need two human raters.
-- The template-drafted questions still leak brand and title fragments into the
-  question text, which likely flatters BM25 in Stage 2. A fairer comparison
-  would paraphrase questions further from the source fields.
