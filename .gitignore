@@ -9,3 +9,5 @@ indexes/
 
 *.egg-info/
 .pytest_cache/
+
+*.FinalProject.zip

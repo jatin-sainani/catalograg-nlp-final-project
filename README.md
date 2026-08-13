@@ -105,6 +105,14 @@ Each evaluation writes to `data/qa/results/` under a name derived from its
 config, so re-running a configuration regenerates the file the reported tables
 were built from.
 
+One thing to expect if you do re-run one: the stored CSVs were produced on the
+pre-verification question wording, so a fresh run scores the verified wording
+instead and a few numbers move slightly (BM25 Recall@5 goes from 0.97 to 0.96,
+Recall@1 is unchanged). `tests/test_results_consistency.py` compares the CSVs
+against the reported tables and will flag the difference — that is the test
+doing its job, not a broken pipeline. Restore the committed files with
+`git checkout data/qa/results/` to get the reported numbers back.
+
 The interactive demo, which compares several configurations side by side for a
 typed question, is `streamlit run app/streamlit_app.py`. Model weights
 download from Hugging Face the first time they are used.
