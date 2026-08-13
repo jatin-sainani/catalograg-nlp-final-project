@@ -40,6 +40,12 @@ generates answers; otherwise it says so and skips that stage rather than
 starting a ~1GB download unasked. Use `--mode full` to opt into the download,
 or `--question "..."` to ask something of your own.
 
+There are two entry points and they do different jobs. `demo.py` is the
+non-interactive run described above: one command, no downloads, and it reports
+what the system does on the test set. The Streamlit app below is for exploring
+questions interactively and comparing retrieval configurations against each
+other in a browser.
+
 The test suite needs no corpus, no indexes and no network.
 
 ## What is included
@@ -114,8 +120,12 @@ doing its job, not a broken pipeline. Restore the committed files with
 `git checkout data/qa/results/` to get the reported numbers back.
 
 The interactive demo, which compares several configurations side by side for a
-typed question, is `streamlit run app/streamlit_app.py`. Model weights
-download from Hugging Face the first time they are used.
+typed question, is `streamlit run app/streamlit_app.py`. It starts on the BM25
+configuration, which needs no index and no embedding model, so the app is
+usable straight away. Selecting a dense, hybrid or reranked configuration
+downloads the relevant model weights from Hugging Face and builds its FAISS
+index on first use, which takes a few minutes; generating an answer pulls
+Qwen2.5-0.5B the first time.
 
 ## A note on the QA set
 

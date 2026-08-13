@@ -12,6 +12,10 @@ saying why:
     python demo.py --mode retrieval     stored results + live retrieval
     python demo.py --mode full          also generate answers (~1GB download)
     python demo.py --question "..."     run one ad-hoc query
+
+This is the non-interactive run, and it needs no downloads. For typing
+questions and comparing retrieval configurations side by side in a browser,
+use the Streamlit app instead: streamlit run app/streamlit_app.py
 """
 import argparse
 import csv

@@ -37,13 +37,21 @@ def load_generator():
 config_files = sorted(CONFIG_DIR.glob("*.json"))
 config_labels = {str(p): p.stem for p in config_files}
 
+# Start on BM25: it builds from the corpus in about a second and needs no
+# embedding model and no FAISS index, so the app is usable immediately. The
+# dense, hybrid and reranked configs are one click away in the same control.
+DEFAULT_CONFIG = CONFIG_DIR / "stage2_bm25.json"
+default_config = DEFAULT_CONFIG if DEFAULT_CONFIG.exists() else (
+    config_files[0] if config_files else None
+)
+
 col_select, col_k = st.columns([3, 1])
 with col_select:
     selected = st.multiselect(
         "Retrieval configuration(s) to compare",
         options=list(config_labels.keys()),
         format_func=lambda p: config_labels[p],
-        default=[str(config_files[0])] if config_files else [],
+        default=[str(default_config)] if default_config else [],
     )
 with col_k:
     k = st.number_input("top-k", min_value=1, max_value=20, value=5)
