@@ -1,8 +1,11 @@
 """Runs one retrieval configuration against the locked QA set and reports
-Recall@1/3/5/10/20 + MRR, logging the run to MLflow (Section 15 run schema).
+Recall@1/3/5/10/20 + MRR.
+
+Results are written to data/qa/results/<config name>.csv, so re-running a
+config regenerates the same file the reported tables were built from.
 
 Usage:
-    python scripts/evaluate_retrieval.py --config configs/experiments/e1_bm25_whole.json
+    python scripts/evaluate_retrieval.py --config configs/experiments/stage2_hybrid_bge.json
 """
 import argparse
 import csv
@@ -15,7 +18,6 @@ FAISS_DIR = Path(__file__).resolve().parents[1] / "indexes" / "faiss"
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from catalograg.data.schema import QARecord
-from catalograg.evaluation.reporting import log_run
 from catalograg.evaluation.retrieval import evaluate_retriever
 from catalograg.retrieval.bm25 import BM25Retriever
 from catalograg.retrieval.dense import DenseRetriever
@@ -92,13 +94,14 @@ def main(config_path: str, qa_path: str, out_csv: str) -> None:
             writer.writerow([k, v])
     print(f"saved {out_csv}")
 
-    log_run({**config, "qa_dataset_version": qa_path}, result["metrics"])
-
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--config", required=True)
     parser.add_argument("--qa", default="data/qa/test.jsonl")
-    parser.add_argument("--out", default="data/qa/results/latest.csv")
+    parser.add_argument("--out", help="defaults to data/qa/results/<config name>.csv")
     args = parser.parse_args()
-    main(args.config, args.qa, args.out)
+    # Result CSVs are named after their config, so the documented command
+    # regenerates the file it is meant to regenerate.
+    out_csv = args.out or f"data/qa/results/{Path(args.config).stem}.csv"
+    main(args.config, args.qa, out_csv)

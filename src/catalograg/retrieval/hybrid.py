@@ -2,7 +2,7 @@ from catalograg.retrieval.base import Retriever, SearchResult
 
 
 class HybridRetriever(Retriever):
-    """Reciprocal Rank Fusion of two or more retrievers (Section 8). RRF is
+    """Reciprocal Rank Fusion of two or more retrievers. RRF is
     used instead of summing raw scores because BM25 and cosine-similarity
     scores live on incomparable scales."""
 

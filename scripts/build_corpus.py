@@ -1,4 +1,4 @@
-"""Phase 1 deliverable: data/processed/products.parquet
+"""Builds data/processed/products.parquet.
 
 Filters Amazon-M2 to one English locale (UK) and three keyword-derived
 categories (electronics, kitchen, toys_games — this raw file has no category

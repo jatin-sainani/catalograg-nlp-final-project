@@ -7,7 +7,7 @@ DEFAULT_RERANKER = "cross-encoder/ms-marco-MiniLM-L-6-v2"
 
 class RerankingRetriever(Retriever):
     """Retrieve a wide candidate set from a base retriever, then rescore
-    each query-document pair with a cross-encoder (Section 9). More accurate
+    each query-document pair with a cross-encoder. More accurate
     than a bi-encoder but too slow to run over the full corpus, hence the
     two-stage design."""
 

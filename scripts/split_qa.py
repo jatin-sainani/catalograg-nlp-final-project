@@ -1,5 +1,10 @@
-"""Splits the (human-verified) QA set into dev (parameter/prompt tuning) and
-test (one-time final reporting) per Section 10 — never tune on the test set.
+"""Splits the human-verified QA set into dev (parameter/prompt tuning) and
+test (one-time final reporting). The test set is used once, for final
+reporting, and never for tuning.
+
+The shuffle is seeded, so re-running this on the same input reproduces the
+same split — the result CSVs in data/qa/results/ are keyed by question_id and
+stay valid only as long as that holds.
 """
 import argparse
 import json
@@ -27,7 +32,7 @@ def main(in_path: str, dev_path: str, test_path: str, n_dev: int) -> None:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--in-path", default="data/qa/draft_questions.jsonl")
+    parser.add_argument("--in-path", default="data/qa/verified_questions.jsonl")
     parser.add_argument("--dev", default="data/qa/dev.jsonl")
     parser.add_argument("--test", default="data/qa/test.jsonl")
     parser.add_argument("--n-dev", type=int, default=30)

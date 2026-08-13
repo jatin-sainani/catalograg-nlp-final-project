@@ -1,7 +1,7 @@
-"""Phase 1/5 deliverable: corpus_whole.jsonl, corpus_field.jsonl, corpus_fixed128.jsonl
+"""Builds corpus_whole.jsonl, corpus_field.jsonl and corpus_fixed128.jsonl.
 
-Builds all three chunking-strategy document sets from the same products.parquet
-so the later chunking experiment (Section 5) holds the product subset constant.
+All three chunking-strategy document sets come from the same products.parquet,
+so the chunking comparison varies only the chunking strategy.
 """
 import argparse
 import json

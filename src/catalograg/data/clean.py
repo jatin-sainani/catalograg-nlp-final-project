@@ -64,7 +64,8 @@ def drop_exact_duplicates(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def has_minimum_attributes(df: pd.DataFrame) -> pd.Series:
-    """Section 2 requirement: title + at least one other useful attribute."""
+    """Keeps rows with a title plus at least one other populated attribute; a
+    title-only row gives a factual question nothing to be grounded in."""
     has_title = df["title"].notna()
     has_secondary = df[["desc", "color", "material", "brand"]].notna().any(axis=1)
     return has_title & has_secondary

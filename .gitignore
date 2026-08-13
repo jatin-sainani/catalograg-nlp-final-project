@@ -2,11 +2,6 @@
 __pycache__/
 *.pyc
 
-mlruns/
-mlflow.db
-
-data/raw/
-data/interim/
 data/processed/
 kaggle/
 

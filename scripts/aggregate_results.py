@@ -9,9 +9,9 @@ import pandas as pd
 
 def main(results_dir: str, out_path: str) -> None:
     series = {}
-    for path in sorted(Path(results_dir).glob("*.csv")):
-        if "generation" in path.stem or path.stem == "comparison_table":
-            continue
+    # Only the per-stage retrieval runs share the metric/value shape; generation
+    # results are per-question and the comparison table is this script's output.
+    for path in sorted(Path(results_dir).glob("stage*.csv")):
         with open(path, encoding="utf-8") as f:
             rows = {r["metric"]: float(r["value"]) for r in csv.DictReader(f)}
         series[path.stem] = rows

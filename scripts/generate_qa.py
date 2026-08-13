@@ -1,10 +1,10 @@
-"""Phase 3 deliverable: drafts candidate QA pairs from selected product records
-for human verification (Section 10). This script never invents facts outside
-the given record and flags anything it cannot ground for rejection.
+"""Drafts candidate QA pairs from selected product records for human
+verification. This script never invents facts outside the given record and
+flags anything it cannot ground for rejection.
 
 This is a *drafting* aid, not an oracle: every question it writes still needs
-a human pass (per the plan, both teammates jointly verify/edit before the set
-is locked) to catch subtly wrong or leaked-wording questions.
+a human pass — both authors review and edit every draft before the set is
+locked — to catch subtly wrong or leaked-wording questions.
 """
 import argparse
 import json
@@ -131,7 +131,7 @@ def draft_comparison(df: pd.DataFrame, rng: random.Random) -> list[QARecord]:
 
 def draft_unanswerable(df: pd.DataFrame, rng: random.Random, n: int) -> list[QARecord]:
     """Questions about attributes NOT present in the record, or facts the
-    catalog can't support (Section 10, category 6) — for measuring abstention."""
+    catalog can't support — these are what measure abstention."""
     out = []
     rows = df.sample(n=min(n * 3, len(df)), random_state=42).to_dict("records")
     unsupported_questions = [

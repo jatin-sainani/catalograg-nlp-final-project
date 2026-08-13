@@ -1,6 +1,6 @@
-"""Day 4 deliverable: interactive demo — query box, retriever selector,
-retrieved contexts with scores, generated answer with cited product IDs,
-and a side-by-side comparison across configs.
+"""Interactive demo: query box, retriever selector, retrieved contexts with
+scores, generated answer with cited product IDs, and a side-by-side
+comparison across configs.
 
 Run with: streamlit run app/streamlit_app.py
 """

@@ -15,7 +15,7 @@ def evaluate_retriever(
     retriever: Retriever, questions: list[QARecord], ks: list[int] = RECALL_KS, max_k: int = 20
 ) -> dict:
     """Product-level Recall@k and MRR. Chunk-level ranking is deduped to the
-    best chunk per product first (Section 11): a system that retrieves the
+    best chunk per product first: a system that retrieves the
     right product via three different chunks should not be double-counted or
     penalized relative to one that finds it via a single whole-product doc."""
     answerable = [q for q in questions if q.question_type != "unanswerable"]

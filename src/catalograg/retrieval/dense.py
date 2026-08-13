@@ -9,8 +9,9 @@ from catalograg.data.schema import ChunkRecord
 from catalograg.retrieval.base import Retriever, SearchResult
 from catalograg.retrieval.bm25 import load_chunks
 
-# Document/model-specific prefix requirements — get this wrong and retrieval
-# quality silently degrades (Section 7 of the design doc).
+# Document/model-specific prefix requirements — BGE expects a query-side
+# instruction prefix, MiniLM expects none. Get this wrong and retrieval
+# quality silently degrades.
 EMBEDDING_MODELS = {
     "minilm": {
         "name": "sentence-transformers/all-MiniLM-L6-v2",

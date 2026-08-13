@@ -30,8 +30,8 @@ def build_fixed_length_chunks(
     df: pd.DataFrame, chunk_size: int = 128, overlap: int = 20, tokenizer=None
 ) -> list[ChunkRecord]:
     """Strategy C: concatenate product fields, split into fixed-size token
-    chunks with overlap. Baseline comparison, not expected to win — see
-    Section 5 of the design doc."""
+    chunks with overlap. The generic-chunking baseline the two structured
+    strategies are measured against."""
     if tokenizer is None:
         tokenizer = _get_tokenizer()
 

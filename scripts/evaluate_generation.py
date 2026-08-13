@@ -1,9 +1,9 @@
-"""Phase 7 deliverable: runs the generator over a retrieval config's outputs
-(or an oracle context) and reports deterministic answer-quality metrics.
+"""Runs the generator over a retrieval config's outputs (or an oracle context)
+and reports deterministic answer-quality metrics.
 
-Running the same generator/prompt over both retrieved and oracle contexts
-(Section 13) is what lets us tell whether a wrong answer is a retrieval
-failure or a generation failure.
+Running the same generator and prompt over both retrieved and oracle contexts
+is what lets us tell whether a wrong answer is a retrieval failure or a
+generation failure.
 
 Usage:
     python scripts/evaluate_generation.py --config configs/experiments/stage3_hybrid_reranker.json
@@ -12,6 +12,7 @@ Usage:
 import argparse
 import csv
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -21,7 +22,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from catalograg.data.schema import QARecord
 from catalograg.evaluation.generation import score_answer
-from catalograg.evaluation.reporting import log_run
 from catalograg.generation.answer import Generator, contexts_from_results
 from catalograg.retrieval.base import SearchResult
 from evaluate_retrieval import build_retriever, load_qa  # noqa: E402 (sys.path set above)
@@ -83,12 +83,6 @@ def run(config: dict | None, qa_path: str, products_path: str, out_csv: str, k: 
     accuracy = sum(r["correct"] for r in rows) / len(rows)
     print(f"\naccuracy: {accuracy:.3f}  (n={len(rows)})  -> {out_csv}")
 
-    run_name = "oracle" if config is None else config.get("run_name", "generation_run")
-    log_run(
-        {"run_name": run_name, "generator": generator.model_name, "final_k": k, "qa_dataset_version": qa_path},
-        {"accuracy": accuracy, "n_questions": len(rows)},
-    )
-
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
@@ -96,7 +90,7 @@ if __name__ == "__main__":
     parser.add_argument("--oracle", action="store_true")
     parser.add_argument("--qa", default="data/qa/test.jsonl")
     parser.add_argument("--products", default="data/processed/products.parquet")
-    parser.add_argument("--out", default="data/qa/results/generation_latest.csv")
+    parser.add_argument("--out", help="defaults to data/qa/results/generation_<config name>.csv")
     parser.add_argument("--k", type=int, default=5)
     args = parser.parse_args()
 
@@ -108,4 +102,9 @@ if __name__ == "__main__":
         with open(args.config, encoding="utf-8") as f:
             cfg = json.load(f)
 
-    run(cfg, args.qa, args.products, args.out, k=args.k)
+    # Generation results are named after the config minus its stage prefix,
+    # since one retrieval config is reused across several stages.
+    stem = re.sub(r"^stage\d+_", "", Path(args.config).stem) if args.config else "oracle"
+    out_csv = args.out or f"data/qa/results/generation_{stem}.csv"
+
+    run(cfg, args.qa, args.products, out_csv, k=args.k)

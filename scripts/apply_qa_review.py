@@ -1,8 +1,10 @@
-"""Applies a completed review_sheet.csv (see export_qa_for_review.py) back onto
-the draft questions: REJECT rows are dropped, EDIT rows take the edited
-question/reference_answer text, OK rows pass through unchanged. Output is
-marked verified=True and is what split_qa.py should be run on to produce the
-locked dev/test sets.
+"""Applies a completed review_sheet.csv back onto the draft questions: REJECT
+rows are dropped, EDIT rows take the edited question/reference_answer text, OK
+rows pass through unchanged. Output is marked verified=True and is what
+split_qa.py should be run on to produce the locked dev/test sets.
+
+Rows are emitted in review-sheet order, which matches draft order, so the
+seeded shuffle in split_qa.py produces a stable dev/test split.
 """
 import argparse
 import csv
@@ -30,15 +32,23 @@ def main(drafts_path: str, review_csv: str, out_path: str) -> None:
             n_edited += 1
         elif verdict != "OK":
             n_unreviewed += 1
-            continue  # blank/unrecognized verdict — not yet reviewed, exclude from locked set
+            continue
         q["verified"] = True
         kept.append(q)
+
+    # Silently dropping unreviewed rows is how you end up with an empty test
+    # set and don't notice until the metrics look impossible.
+    if n_unreviewed:
+        raise SystemExit(
+            f"{n_unreviewed} of {len(rows)} rows have no verdict. Complete {review_csv} "
+            "(OK / EDIT / REJECT per row) before building the locked set."
+        )
 
     with open(out_path, "w", encoding="utf-8") as f:
         for q in kept:
             f.write(json.dumps(q) + "\n")
 
-    print(f"kept {len(kept)} (edited={n_edited}, rejected={n_rejected}, unreviewed/excluded={n_unreviewed}) -> {out_path}")
+    print(f"kept {len(kept)} (edited={n_edited}, rejected={n_rejected}) -> {out_path}")
 
 
 if __name__ == "__main__":
