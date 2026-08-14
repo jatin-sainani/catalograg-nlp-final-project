@@ -11,3 +11,10 @@ indexes/
 .pytest_cache/
 
 *.FinalProject.zip
+
+# LaTeX build artifacts from compiling report.tex in place
+*.aux
+*.fdb_latexmk
+*.fls
+*.log
+*.out

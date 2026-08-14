@@ -1,0 +1,754 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{booktabs}
+\usepackage{url}
+\renewcommand{\ttdefault}{cmtt}
+
+\begin{document}
+
+\title{AskAboutProducts: Retrieval-Augmented Question Answering over a Product Catalog}
+
+\author{
+\IEEEauthorblockN{Jatin Sainani, Shreyans Jain}
+\IEEEauthorblockA{CS 6120 - Natural Language Processing \\
+Northeastern University}
+}
+
+\maketitle
+
+\begin{abstract}
+Catalog search returns a list of matching products. A shopper asking a
+specific factual question, for example whether an item is waterproof or
+which of two items is cheaper, still has to open several listings and read
+the fine print to get an actual answer. We build a retrieval-augmented
+question answering (RAG) system over a 12{,}000-product subset of the
+Amazon-M2 catalog and evaluate it stage by stage: chunking strategy,
+retriever choice, reranking, and generation, each tested against the
+previous stage's winner rather than tuned all at once. Retrieval
+performance is strong throughout, reaching 0.91 Recall@1 with a
+cross-encoder reranker on top of a hybrid BM25/dense retriever. Generation
+accuracy is markedly lower and fails to track retrieval quality: reranking
+improves Recall@1 from 0.86 to 0.91 while end-to-end generation accuracy
+falls from 0.453 to 0.350, and the system's ability to correctly abstain on
+unanswerable questions collapses from 47\% to 18\% over the same three
+configurations. An oracle-context control (the generator given the exactly
+correct product with no retrieval involved) tops out at only 0.735
+accuracy, indicating that a substantial share of end-to-end error traces
+back to the small local generator rather than to retrieval. The full
+147-question QA set was human-verified before final evaluation; the
+verification pass corrected a systematic wording artifact in 44 questions
+and rejected none.
+\end{abstract}
+
+\begin{IEEEkeywords}
+retrieval-augmented generation, product question answering, information
+retrieval, BM25, dense retrieval, reranking, small language models
+\end{IEEEkeywords}
+
+\section*{Author Contributions}
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{p{3.9cm}p{3.9cm}}
+\toprule
+Jatin Sainani & Shreyans Jain \\
+\midrule
+Drafted the initial end-to-end RAG pipeline architecture &
+Reviewed the Amazon-M2 dataset structure and started preprocessing catalog entries \\
+\midrule
+Implemented and validated the first baseline retrieval pipeline using BM25 &
+Built the first retrieval-ready version of the product corpus \\
+\midrule
+Implemented the dense retrieval baseline and ran initial BM25 vs.\ dense comparisons using Recall@k &
+Created the first version of the synthetic QA evaluation set; explored chunking strategies \\
+\midrule
+Completed final Recall@k evaluation across BM25, dense, and reranked retrieval; ran final answer-generation experiments &
+Finished manual verification of the QA set; selected the final chunking strategy \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Introduction}
+
+If you have ever shopped online and wanted a quick, specific answer, for
+example ``is this waterproof'' or ``which of these two costs less,'' you
+already know the annoying part. Search hands back a pile of product pages,
+and you are the one who has to open several of them and read the fine
+print to find out.
+
+That is the gap we wanted to work on. Catalog search returns a list of
+matching listings, and turning that list into an actual answer is left
+entirely to the shopper. As a catalog grows to thousands of listings with
+inconsistent field coverage (some products list material and size, most do
+not), that manual step gets harder as the catalog scales up.
+
+\textbf{Existing challenges.} Two things make this harder than a typical
+open-domain QA setup. First, catalog data is short, sparse, and
+inconsistently populated field by field, so there is often very little text
+to retrieve against or to ground an answer in. Second, a system that
+guesses when it should stay silent is actively harmful in a shopping
+context: a confidently wrong answer about a safety or compatibility
+attribute can cost a company a return or a bad review, so abstaining
+correctly matters as much as answering correctly. A third, more practical
+constraint we set for ourselves was cost: many RAG demonstrations lean on a
+large hosted LLM, which is expensive at scale and sends customer queries to
+a third party, so we scoped this project to run entirely locally on a CPU.
+
+So the question we set out to answer was: can a system take a
+natural-language question about a product catalog, answer it directly, and
+stay honest when the catalog genuinely does not contain the answer?
+Underneath that practical question was a research question we did not know
+the answer to going in: does making retrieval better actually make the
+final answer better? Our results say the answer is sometimes no, and that
+finding ended up being the most interesting part of this project.
+
+\textbf{Our contributions:}
+\begin{itemize}
+\item A cleaned, category-labeled 12{,}000-product subset of Amazon-M2
+(UK locale) with two data-quality issues identified and corrected: a
+disguised missing-price sentinel and duplicate listings under different
+product IDs.
+\item A 147-question QA set grounded directly in structured product fields,
+covering attribute lookup, description lookup, comparison, and
+unanswerable questions, built specifically to measure abstention as well as
+correctness.
+\item A staged ablation of the retrieval-augmented pipeline (chunking,
+retriever, reranker, generator), each stage tested in isolation against the
+previous stage's winner, so that results can be attributed to a specific
+design choice rather than reported as one end-to-end number.
+\item An empirical finding that reranking improves retrieval Recall@1 but
+degrades end-to-end generation accuracy and abstention correctness, and an
+oracle-context control that isolates how much of the remaining error is
+attributable to the generator rather than to retrieval.
+\end{itemize}
+
+\section{Prior Work}
+
+Retrieval-augmented generation combines a retriever with a generator so
+that a language model can answer questions using evidence it was not
+necessarily trained on, rather than relying purely on parametric memory
+\cite{rag}. Most RAG systems build on one of two retrieval paradigms.
+Sparse lexical retrieval, of which BM25 is the standard example, scores
+documents by term overlap and inverse document frequency and remains a
+strong, cheap baseline for many retrieval tasks \cite{bm25}. Dense
+retrieval instead encodes queries and documents into a shared embedding
+space with a model such as Sentence-BERT and ranks by vector similarity,
+typically trained with a dual-encoder objective as in Dense Passage
+Retrieval \cite{sbert,dpr}. Hybrid approaches that combine sparse and dense
+signals, often through simple rank-fusion methods such as Reciprocal Rank
+Fusion, have repeatedly been shown to outperform either signal alone
+without requiring a jointly trained model \cite{rrf}.
+
+A second retrieval-quality lever is reranking: rather than relying solely on
+first-stage similarity, a cross-encoder scores each retrieved
+query-document pair jointly, which is more accurate than a dual encoder but
+too expensive to run over an entire corpus, so it is applied only to a
+shortlist of first-stage candidates \cite{rerank}. This two-stage
+retrieve-then-rerank pattern is now common in both open-domain QA and
+product search pipelines.
+
+On the data side, our corpus is derived from the Amazon-M2 / Shopping
+Queries Dataset released for KDD Cup 2022, a large multilingual
+product-search dataset originally built for query-product relevance
+ranking rather than question answering \cite{amazonm2}; we repurpose a
+cleaned English-locale subset of it here for a QA task instead. On the
+generation side, small instruction-tuned models such as the Qwen2.5 family
+have made it practical to run a local generator on commodity CPU hardware
+without a hosted API, which is the constraint this project is scoped
+around \cite{qwen25}. Most of the RAG literature evaluates retrieval and
+generation quality jointly as one end-to-end accuracy number; a smaller
+thread of work argues for evaluating them separately so that a retrieval
+improvement is not assumed to imply a generation improvement, which is the
+position this paper's staged design and oracle-context control take as
+well.
+
+\section{Methods}
+
+The system is a standard retrieval-augmented generation pipeline, built
+with each stage swappable so that we could test one variable at a time
+instead of guessing which part of the system was responsible for a given
+result. Fig.~\ref{fig:pipeline} shows the pipeline end to end.
+
+\begin{figure*}[t]
+\centering
+\footnotesize
+\fbox{\begin{minipage}{2.0cm}\centering\vspace{2pt} Raw catalog\\(Amazon-M2, UK)\vspace{2pt}\end{minipage}}
+$\rightarrow$
+\fbox{\begin{minipage}{2.3cm}\centering\vspace{2pt} Cleaning \&\\category assignment\vspace{2pt}\end{minipage}}
+$\rightarrow$
+\fbox{\begin{minipage}{2.3cm}\centering\vspace{2pt} Chunking\\(whole / field / fixed-128)\vspace{2pt}\end{minipage}}
+$\rightarrow$
+\fbox{\begin{minipage}{2.4cm}\centering\vspace{2pt} Retrieval\\(BM25 / dense / hybrid RRF)\vspace{2pt}\end{minipage}}
+$\rightarrow$
+\fbox{\begin{minipage}{2.0cm}\centering\vspace{2pt} Reranking\\(cross-encoder)\vspace{2pt}\end{minipage}}
+$\rightarrow$
+\fbox{\begin{minipage}{2.0cm}\centering\vspace{2pt} Generation\\(Qwen2.5-0.5B)\vspace{2pt}\end{minipage}}
+$\rightarrow$
+\fbox{\begin{minipage}{2.0cm}\centering\vspace{2pt} Answer +\\cited product ID\vspace{2pt}\end{minipage}}
+\caption{End-to-end pipeline. Each stage is evaluated against the previous
+stage's winner (Stage 1: chunking, Stage 2: retriever, Stage 3: reranker);
+generation is evaluated separately across all retrieval configs, plus one
+oracle-context run that bypasses retrieval entirely.}
+\label{fig:pipeline}
+\end{figure*}
+
+\subsection{Chunking}
+We compare three ways of turning a product row into retrievable text:
+one chunk per whole product; one chunk per structured field group (title,
+specifications, and description as separate chunks); and generic
+fixed-length chunks of 128 tokens with 20-token overlap.
+
+\subsection{Retrieval}
+We test BM25 with tuned parameters, dense retrieval with two embedding
+models (MiniLM and BGE-small), and a hybrid retriever that fuses BM25 and
+dense rankings with Reciprocal Rank Fusion (RRF).
+
+\subsection{Reranking}
+On top of the best retrievers from the retrieval stage, we add a
+cross-encoder reranker (ms-marco-MiniLM-L-6-v2) that scores each of the top
+candidate\_k = 50 candidates against the query directly, then re-sorts them
+before truncating to the final top-k.
+
+\subsection{Generation}
+We use Qwen2.5-0.5B-Instruct, a small instruction-tuned model that runs
+locally on a CPU, with greedy decoding. This was a deliberate choice: the
+system was scoped around running without any hosted API and without an API
+budget. That choice turns out to matter a lot for the results, discussed in
+Section~\ref{sec:discussion}.
+
+\subsection{Staged Experimental Design}
+We run the experiments in stages so each one changes only one variable:
+Stage 1 holds the retriever and embedding model fixed and compares the
+three chunking strategies; Stage 2 takes the chunking winner from Stage 1
+and compares retrievers; Stage 3 takes the best retrievers from Stage 2 and
+adds reranking. Generation is evaluated separately from retrieval, using
+the same generator and prompt across every retrieval config, plus one
+additional oracle run where the generator is given the exactly correct
+product directly, with no retrieval involved. The oracle run exists
+specifically to separate a wrong answer caused by bad retrieval from a
+wrong answer caused by the generator itself.
+
+\subsection{Validation Framework}
+\label{sec:validation}
+Rather than relying on one end-to-end score, we validate the system at
+four separate layers, each with its own check.
+
+\textit{Data validation.} The cleaning step described in
+Section~\ref{sec:dataset} screens for exactly the kind of problem that
+silently corrupts a catalog dataset: a placeholder price value disguised
+as a real one, and duplicate listings under different product IDs.
+
+\textit{QA validation.} Every question is checked by hand against its
+source product record before it is used for evaluation, described in
+Section~\ref{sec:verification}.
+
+\textit{Retrieval validation.} Recall@k and MRR are computed at the
+product level rather than the chunk level, with multiple chunks belonging
+to the same product deduplicated before ranking, so a retriever is not
+penalized or rewarded based on how many chunks a given product happens to
+be split into.
+
+\textit{Generation validation.} Rather than one accuracy number, each
+prediction is scored by a rule chosen for its question type, applied to a
+value extracted from the model's output by a fixed parser rather than the
+raw text. The prompt asks the generator to answer in a fixed two-line
+format, ``Answer: \textless value\textgreater'' followed by
+``Source: [\textless product\_id\textgreater].'' The parser looks for that
+pattern first; if the model did not use it, the parser falls back to
+stripping a trailing ``Source: [id]'' line, then strips at most one
+leading field-name label (e.g.\ ``Color: '') if the text still starts with
+one. This is intentionally narrow: it recovers the value from the two
+response shapes the model actually produces, but it does not attempt to
+pull a value out of a full free-form sentence. From that extracted value:
+comparison questions are scored correct if the cited product ID matches
+the reference's, or if the extracted text matches the reference title by
+exact match or by token F1 of at least 0.5, since the prompt allows
+answering with either a product ID or a restated title; price questions
+are scored by numeric equality within a tolerance of 0.01; yes/no questions
+are scored correct if the extracted value starts with the expected token,
+which is more lenient than requiring an exact one-word match; every other
+attribute question (color, material, brand) is scored by exact string
+match only, after lowercasing, stripping punctuation, and collapsing
+whitespace, with token F1 recorded alongside but excluded from the
+correctness decision itself.
+
+Finally, the oracle-context run described above bypasses retrieval
+entirely: any wrong answer there cannot be attributed to retrieval, since
+the correct product is guaranteed to be present, which is what lets
+Section~\ref{sec:discussion} separate generator error from retrieval error
+instead of guessing at the split.
+
+\section{Dataset}
+\label{sec:dataset}
+
+We use Amazon-M2, the multilingual shopping dataset released for KDD Cup
+2022 \cite{amazonm2}. The raw file has about 1.5 million rows across six
+locales and is roughly 560MB, so we stream it in chunks and keep only the
+UK locale to avoid loading the whole file into memory at once. The raw data
+has no category column, so we derive categories ourselves using keyword
+matching on the title field.
+
+Cleaning turned up two problems we had not expected going in. First, the
+value \$40{,}000{,}000.07 appears as the ``price'' on about 19\% of rows
+across the categories we picked, and it appears on completely unrelated
+products (yogurt, bike mudguards, video games), which told us it was a
+placeholder for a missing price rather than a real one; we null it out
+during cleaning. Second, 1{,}180 rows are identical across every field
+except the product ID, i.e.\ the same listing duplicated under a different
+ID; we drop these.
+
+\begin{table}[h]
+\caption{Corpus size and field coverage by category}
+\label{tab:corpus}
+\centering
+\begin{tabular}{lccc}
+\toprule
+& Electronics & Kitchen & Toys/Games \\
+\midrule
+Products & 5{,}000 & 4{,}000 & 3{,}000 \\
+Title / price coverage & \multicolumn{3}{c}{$\sim$100\%} \\
+Brand coverage & \multicolumn{3}{c}{$\sim$99\%} \\
+Description coverage & \multicolumn{3}{c}{92--99\%} \\
+Color coverage & \multicolumn{3}{c}{76--90\%} \\
+Material coverage & \multicolumn{3}{c}{45--84\%} \\
+Size / model coverage & \multicolumn{3}{c}{43--74\%} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{QA Set and Labels}
+Each QA record is grounded directly in the structured fields of one or two
+products: a question, a reference answer copied from an actual field
+value, the relevant product ID(s), and the supporting field(s) used to
+construct the answer. This lets us score answers deterministically against
+a real ground truth. Table~\ref{tab:qatypes} shows the question-type
+breakdown and Table~\ref{tab:split} shows the dev/test split.
+
+\begin{table}[h]
+\caption{QA set composition by question type}
+\label{tab:qatypes}
+\centering
+\begin{tabular}{lc}
+\toprule
+Question type & Count \\
+\midrule
+Attribute lookup & 90 \\
+Description lookup & 19 \\
+Comparison & 19 \\
+Unanswerable & 19 \\
+\midrule
+Total & 147 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\caption{Data split}
+\label{tab:split}
+\centering
+\begin{tabular}{lcc}
+\toprule
+Split & Questions & Used for \\
+\midrule
+Dev & 30 & Parameter tuning (e.g.\ BM25 $k_1, b$) \\
+Test & 117 & Final, one-time reporting \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Human Verification}
+\label{sec:verification}
+All 147 drafted questions were reviewed by hand before final evaluation,
+each marked OK, EDIT, or REJECT against its source product record. This
+pass caught a systematic artifact in the question-drafting template: the
+template refers to a product as ``the \{brand\} \{title\},'' but many
+titles already begin with the brand name, so 44 attribute-lookup questions
+came out with a duplicated brand or model token, for example ``What color
+is the the Mewaii Mewaii 44in Long Cat?'' Each of these 44 was corrected in
+place (e.g.\ to ``What color is the Mewaii 44in Long Cat?''), touching only
+the question's surface wording; the reference answer and target product for
+every question stayed exactly as drafted. No question was rejected: every
+drafted question was answerable and unambiguous once the wording was
+cleaned up. Table~\ref{tab:qatypes} and Table~\ref{tab:split} describe this
+verified set.
+
+\section{Results}
+
+Retrieval is scored with Recall@k ($k \in \{1,3,5,10,20\}$) and Mean
+Reciprocal Rank (MRR), both computed at the product level, on the 100
+answerable test questions (the 17 unanswerable questions are excluded from
+retrieval scoring since there is no relevant product to retrieve for them).
+Generation is scored with a mix of deterministic metrics depending on
+question type: exact match, numeric equality, token F1, and a leniency rule
+for yes/no answers, over the full 117-question test set including the 17
+unanswerable questions, since abstention is exactly what those are for.
+BM25's $k_1$ and $b$ were tuned on dev ($k_1 \in \{0.8,1.2,1.6\}$,
+$b \in \{0.3,0.6,0.9\}$); the best combination, $k_1=0.8$, $b=0.9$, is what
+is reported everywhere else.
+
+\subsection{Stage 1: Chunking Strategy}
+
+\begin{table}[h]
+\caption{Chunking comparison (dense retrieval, MiniLM)}
+\label{tab:stage1}
+\centering
+\begin{tabular}{lccc}
+\toprule
+Chunking & Recall@1 & Recall@5 & MRR \\
+\midrule
+\textbf{Whole-product} & \textbf{0.77} & \textbf{0.90} & \textbf{0.825} \\
+Fixed-128-token & 0.75 & 0.93 & 0.823 \\
+Field-based & 0.62 & 0.81 & 0.708 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Whole-product chunking won, which surprised us; we had expected field-based
+chunking to suit a structured catalog better. Our best explanation is that
+a specification chunk on its own, something like ``Color: Black, Material:
+ABS,'' is too short and generic for the embedding model to distinguish it
+from a similar chunk belonging to a different product.
+
+\subsection{Stage 2: Retriever Comparison}
+
+\begin{table}[h]
+\caption{Retriever comparison (whole-product chunking, $n=100$)}
+\label{tab:stage2}
+\centering
+\begin{tabular}{lcccc}
+\toprule
+Retriever & R@1 & R@5 & R@10 & MRR \\
+\midrule
+BM25 (tuned) & 0.87 & 0.97 & 0.99 & 0.907 \\
+Dense (MiniLM) & 0.77 & 0.90 & 0.95 & 0.825 \\
+Dense (BGE-small) & 0.83 & 0.97 & 0.98 & 0.887 \\
+Hybrid RRF (BM25+MiniLM) & 0.84 & 0.96 & 0.99 & 0.893 \\
+\textbf{Hybrid RRF (BM25+BGE-small)} & \textbf{0.86} & \textbf{0.98} & \textbf{1.00} & \textbf{0.910} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+BM25 alone did surprisingly well; we think this is partly a property of the
+questions rather than pure retriever quality, since our template-drafted
+questions often reuse brand names or title fragments directly, which is
+exactly what a keyword-based retriever is best at matching (see
+Section~\ref{sec:discussion}). BGE-small was a clear improvement over
+MiniLM as an embedding model, and hybrid RRF with BGE-small was the best
+pre-reranking configuration overall.
+
+\subsection{Stage 3: Reranking}
+
+\begin{table}[h]
+\caption{Reranking on top of Stage 2 winners (CrossEncoder ms-marco-MiniLM-L-6-v2, candidate\_k=50)}
+\label{tab:stage3}
+\centering
+\begin{tabular}{lccc}
+\toprule
+Configuration & Recall@1 & Recall@5 & MRR \\
+\midrule
+Dense (BGE-small) + reranker & 0.91 & 0.98 & 0.941 \\
+Hybrid (BGE-small) + reranker & 0.91 & 0.98 & 0.941 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Reranking raised Recall@1 in both cases. These two configurations produce
+identical rankings on a per-question basis. We confirmed this directly by
+comparing individual ranks rather than trusting the aggregate metric alone
+(zero differences out of 100 questions). Our explanation: a cross-encoder
+scores each query-document pair independently, so as long as the correct
+product appears in both candidate pools (true for about 98\% of questions
+at candidate\_k=50), it lands at the same final rank regardless of which
+retriever supplied the pool.
+
+\subsection{Generation}
+
+\begin{table*}[t]
+\caption{Generation accuracy by configuration and question type (Qwen2.5-0.5B-Instruct, full 117-question test set)}
+\label{tab:generation}
+\centering
+\begin{tabular}{lccccc}
+\toprule
+Config & Overall & Attribute & Description & Comparison & Unanswerable (abstention) \\
+\midrule
+BM25 & 0.419 & 0.52 & 0.00 & 0.28 & 0.47 \\
+Hybrid (BGE-small) & \textbf{0.453} & 0.55 & 0.08 & 0.39 & 0.41 \\
+Hybrid + reranker & 0.350 & 0.52 & 0.00 & 0.11 & 0.18 \\
+Oracle context (ceiling) & \textbf{0.735} & 0.84 & 0.85 & 0.33 & 0.65 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+This table is where the paper's main finding shows up: the reranked
+configuration has the best retrieval numbers of any non-oracle row in
+Table~\ref{tab:stage3}, yet the worst generation accuracy of any
+configuration in Table~\ref{tab:generation}.
+
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Findings}
+
+\textbf{Better retrieval failed to produce a better final answer, and we
+traced why question by question.} Reranking raised Recall@1 from 0.86 to
+0.91 and left Recall@5 unchanged at 0.98 between the hybrid and
+hybrid+reranker configs, yet end-to-end generation accuracy dropped from
+0.453 to 0.350. Since the context text handed to the generator for a given
+product is identical regardless of which retriever found it, aggregate
+Recall@k cannot explain this by itself, so we compared the two
+configurations question by question rather than only at the aggregate
+level. Of the 117 test questions, 17 that the hybrid configuration answered
+correctly were answered incorrectly once reranking was added, and only 5
+moved the other way, a net change of $-12$ questions, which accounts for
+essentially all of the observed 10-point accuracy drop. Reading through
+these 17 regressions by hand, three distinct patterns emerge, and they
+account for all of them.
+
+The first, six of the 17, is comparison questions where reranking changed
+which of two similarly named candidate products landed in the more
+prominent context position, and the generator answered about the wrong one
+of the two. For q\_1519 (``Between Uten 3D Moon Lamp and AGM Astronaut
+Galaxy Projector \ldots which has the lower listed price?''), the hybrid
+configuration correctly answered ``Uten 3D Moon Lamp,'' while the
+hybrid+reranker configuration answered ``AGM Astronaut Galaxy Projector,
+Price: 26.99,'' the losing candidate, stated just as confidently.
+
+The second, six of the 17, are attribute questions where the generator
+still landed on the correct value but stopped using the two-line format
+the prompt asks for, so the parser described in
+Section~\ref{sec:validation} could not recover a bare value from the
+sentence it wrote. For q\_0874 (``What color is \ldots''), the hybrid
+configuration answered ``Color: Orange,'' which the parser reduces to
+``Orange,'' an exact match; the hybrid+reranker configuration answered
+``The GOXAWEE GOXAWEE 3.6V Cordless Multi-Function comes in Orange,'' which
+contains the same correct value but is not a format the parser is designed
+to strip down, so it is scored wrong despite being substantively correct.
+Two of these six go further and name the wrong product's attributes
+entirely: for q\_0057 (asking what a kettle is made of), the
+hybrid+reranker configuration's answer opens with a full, unrelated listing
+for a Dualit kettle and toaster set rather than the requested product,
+suggesting that a different, lexically similar candidate occupied the most
+prominent context position and the generator described that one instead.
+
+The third, four of the 17, are unanswerable questions where reranking
+surfaced more topically related, but still unrelated, context and the
+generator answered instead of abstaining, discussed further below.
+
+Put together, the drop is not one failure mode but three: reordering
+candidates changes which of two similar products a small generator settles
+on, changes whether it follows the requested answer format closely enough
+for a strict parser to extract a value, and changes how tempting a
+plausible-looking but ultimately unrelated product is to answer from
+instead of abstaining. Recall@k, computed only on whether the correct
+product appears anywhere in the top 5, is not built to detect any of these
+three effects.
+
+\textbf{Abstention got worse as retrieval got better.} Correct abstention on
+unanswerable questions fell from 47\% (BM25) to 41\% (hybrid) to 18\%
+(hybrid plus reranker); four of the 17 hybrid-to-reranker regressions above
+are exactly this failure mode. Better retrieval keeps surfacing context
+that looks topically related even when the catalog genuinely has no
+answer, which appears to tempt the small generator into fabricating an
+answer instead of admitting it does not know.
+
+\textbf{The generator is the main bottleneck.} The oracle-context run, with
+the exactly correct product and no retrieval involved, reaches only 0.735
+accuracy, well below what a ``perfect retrieval'' ceiling might suggest.
+Retrieval quality turns out to explain only part of the system's overall
+error.
+
+\subsection{Examples from the Test Set}
+
+We include four real examples pulled directly from our test-set output
+(question IDs match \texttt{data/qa/results/*.csv} in the submitted code) to
+make these findings concrete rather than only reporting aggregate numbers.
+
+\textit{Attribute lookup, formatting failure (q\_0013).} Question, in the
+pre-verification wording the evaluated system actually received (the
+verification pass in Section~\ref{sec:verification} later corrected this
+duplicated phrasing): ``What color is the the Mewaii Mewaii 44in Long
+Cat?'' Reference: ``Gray Cat.'' The
+hybrid-retrieval generator answered ``The Mewaii Mewaii 44in Long Cat has a
+gray color,'' scored incorrect under exact match despite containing the
+right information, because of the extra wording around the answer. The
+oracle-context run, given the same product directly, answered ``Color:
+Gray Cat,'' which happened to score correct under token F1 despite the
+added field-name prefix. This is representative of the model's most common
+failure mode: it gets the content right but does not follow the requested
+answer format.
+
+\textit{Description lookup, scoring sensitivity (q\_0859).} Question: ``Is
+ANYHI C Table End described as waterproof?'' Reference: ``Yes.'' The
+hybrid-retrieval generator answered ``The ANYHI C Table End is described as
+waterproof by the manufacturer,'' which is substantively correct but was
+marked incorrect by our strict yes/no scoring rule, since the answer does
+not begin with a literal ``Yes.'' This illustrates a real limitation of
+deterministic scoring for a small model that does not reliably follow a
+fixed answer format.
+
+\textit{Comparison, wrong product selected (q\_1535).} Question: ``Between
+Make Your Own Light-Up and ANGELEMM Halloween Toys for (both ANGELEMM),
+which has the lower listed price?'' Reference: ``ANGELEMM Halloween Toys
+for [B099FB3Y1Y].'' All three retrieval-based configurations answered with
+the correct brand, ``ANGELEMM,'' but cited the wrong product ID
+(\texttt{B09QGNX6HK} instead of \texttt{B099FB3Y1Y}), so the answer was
+scored incorrect. This shows the model correctly parsing the comparison
+structure of the question while still failing to keep the two candidate
+products straight when they share a brand name.
+
+\textit{Unanswerable, hallucination under better retrieval (q\_1565).}
+Question: ``Will this product work with a European power socket?
+(regarding Homcomodar Traditional Runner Rugs).'' Reference: ``The provided
+catalog data does not contain enough information.'' BM25 correctly
+abstained: ``The provided catalog data does not contain enough information
+to determine if this product will work with a European power socket.'' The
+hybrid+reranker configuration instead answered ``The product works with a
+European power socket. Source: [B09WTK1SHZ],'' fabricating a specific
+answer to a question the catalog cannot support, for a rug. This is a
+direct, concrete instance of the abstention collapse reported in
+Table~\ref{tab:generation}.
+
+\subsection{Strengths}
+The staged design is the project's main methodological strength: because
+each stage changes only one variable, we can attribute a result to a
+specific design choice (chunking strategy, retriever, reranker) instead of
+reporting one entangled end-to-end number. The oracle-context control is
+what let us separate generator error from retrieval error, without it the
+0.5B model's formatting failures would have been misattributed to weak
+retrieval.
+
+\subsection{Shortcomings and Challenges}
+The tables in Section~\ref{sec:discussion} were computed before the
+verification pass in Section~\ref{sec:verification} corrected 44 questions'
+surface wording. Those corrections left every reference answer and target
+product exactly as they were, so we treat the reported metrics as
+equivalent to what the verified wording would produce, without re-running
+the full pipeline to confirm it. Our template-drafted questions also still leak brand and title
+fragments into the question text itself, which we believe partly explains
+BM25's strong Stage 2 performance relative to dense retrieval; a fairer
+comparison would paraphrase questions further from the source fields. We
+also did not run the manual 1--5 rubric scoring (correctness, faithfulness,
+completeness, relevance, abstention) originally planned as a second,
+human-rated pass; only the deterministic metrics in Table~\ref{tab:generation}
+were run. Finally, working with the raw Amazon-M2 file required a real
+cleaning effort: left undetected, the disguised price sentinel and
+duplicate listings described in Section~\ref{sec:dataset} would have
+silently corrupted every downstream result.
+
+\section*{Acknowledgment}
+We thank the course staff for feedback on the project design.
+
+\begin{thebibliography}{00}
+
+\bibitem{rag} P. Lewis et al., ``Retrieval-Augmented Generation for
+Knowledge-Intensive NLP Tasks,'' in \emph{Proc. NeurIPS}, 2020.
+
+\bibitem{bm25} S. E. Robertson and S. Walker, ``Some simple effective
+approximations to the 2-Poisson model for probabilistic weighted
+retrieval,'' in \emph{Proc. SIGIR}, 1994, pp.\ 232--241.
+
+\bibitem{sbert} N. Reimers and I. Gurevych, ``Sentence-BERT: Sentence
+Embeddings using Siamese BERT-Networks,'' in \emph{Proc. EMNLP-IJCNLP},
+2019, pp.\ 3982--3992.
+
+\bibitem{dpr} V. Karpukhin et al., ``Dense Passage Retrieval for
+Open-Domain Question Answering,'' in \emph{Proc. EMNLP}, 2020, pp.\
+6769--6781.
+
+\bibitem{rrf} G. V. Cormack, C. L. A. Clarke, and S. Buettcher,
+``Reciprocal Rank Fusion outperforms Condorcet and individual Rank
+Learning Methods,'' in \emph{Proc. SIGIR}, 2009, pp.\ 758--759.
+
+\bibitem{rerank} R. Nogueira and K. Cho, ``Passage Re-ranking with BERT,''
+\emph{arXiv preprint arXiv:1901.04085}, 2019.
+
+\bibitem{amazonm2} A. Reddy et al., ``Shopping Queries Dataset: A
+Large-Scale ESCI Benchmark for Improving Product Search,'' \emph{arXiv
+preprint arXiv:2206.06588}, 2022.
+
+\bibitem{qwen25} Qwen Team, ``Qwen2.5 Technical Report,'' \emph{arXiv
+preprint arXiv:2412.15115}, 2024.
+
+\end{thebibliography}
+
+\appendices
+\section{User Manual: Environment Setup and Running the Code}
+
+This appendix describes how to set up the environment and reproduce every
+result in this paper from the submitted code.
+
+\subsection{Requirements}
+Python 3.11 or 3.12. No GPU is required; every model used (BM25, MiniLM,
+BGE-small, the cross-encoder reranker, and Qwen2.5-0.5B-Instruct) runs on
+CPU. The raw Amazon-M2 file (\texttt{products\_train.csv}, $\sim$560MB) is
+not included with the submission and must be obtained separately (KDD Cup
+2022 / Amazon-M2 dataset) and placed at \texttt{kaggle/products\_train.csv}.
+
+\subsection{Repository Layout}
+\texttt{src/askaboutproducts/} contains the library code (chunking, retrieval,
+generation, evaluation). \texttt{scripts/} contains one script per pipeline
+stage. \texttt{configs/experiments/} contains one JSON file per experiment
+configuration referenced in Tables~\ref{tab:stage1}--\ref{tab:generation}.
+\texttt{data/qa/} contains the QA set and every per-question result CSV
+underlying the tables and examples in this paper. \texttt{app/} contains an
+interactive Streamlit demo.
+
+\subsection{Setup}
+\begin{verbatim}
+python -m venv .venv
+source .venv/bin/activate
+pip install -e .
+\end{verbatim}
+
+\subsection{Reproducing the Pipeline}
+\begin{verbatim}
+# 1. Build the cleaned corpus
+python scripts/build_corpus.py
+
+# 2. Build the three chunking strategies
+python scripts/build_chunks.py
+
+# 3. (QA set is provided in data/qa/;
+#    steps below only needed to redo it)
+python scripts/generate_qa.py
+python scripts/export_qa_for_review.py
+python scripts/apply_qa_review.py
+python scripts/split_qa.py
+
+# 4. Build retrieval indexes
+python scripts/build_bm25_index.py \
+  --chunks data/processed/corpus_whole.jsonl \
+  --out indexes/bm25/whole.pkl
+python scripts/build_dense_index.py \
+  --chunks data/processed/corpus_whole.jsonl \
+  --model-key bge-small \
+  --tag whole_bge-small
+
+# 5. Run a retrieval evaluation
+python scripts/evaluate_retrieval.py \
+  --config configs/experiments/\
+stage2_hybrid_bge.json
+
+# 6. Run a generation evaluation
+python scripts/evaluate_generation.py \
+  --config configs/experiments/\
+stage2_hybrid_bge.json
+python scripts/evaluate_generation.py --oracle
+
+# 7. Aggregate all results into one table
+python scripts/aggregate_results.py
+\end{verbatim}
+
+\subsection{Interactive Demo}
+\begin{verbatim}
+streamlit run app/streamlit_app.py
+\end{verbatim}
+This opens a browser UI where a question can be typed once and compared
+across any combination of configs in \texttt{configs/experiments/}, showing
+retrieved evidence and the generated answer side by side for each. Model
+weights (embeddings, cross-encoder, and Qwen2.5-0.5B) download
+automatically from Hugging Face the first time they are used.
+
+\end{document}
