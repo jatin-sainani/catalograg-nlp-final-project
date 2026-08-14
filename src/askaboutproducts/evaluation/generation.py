@@ -1,6 +1,6 @@
 import re
 
-from catalograg.generation.prompts import ABSTENTION_TEXT
+from askaboutproducts.generation.prompts import ABSTENTION_TEXT
 
 _WS_RE = re.compile(r"\s+")
 _PUNCT_RE = re.compile(r"[^\w\s]")
@@ -29,7 +29,7 @@ def parse_answer_value(prediction: str) -> str:
         value = prediction.strip()
     # The model frequently prefixes the bare value with the field name it
     # came from (e.g. "Color: Gray", "Material: Plastic") despite the prompt
-    # asking for the value alone — strip one leading "Label:" if present.
+    # asking for the value alone, so strip one leading "Label:" if present.
     without_label = _LEADING_LABEL_RE.sub("", value, count=1).strip()
     return without_label or value
 

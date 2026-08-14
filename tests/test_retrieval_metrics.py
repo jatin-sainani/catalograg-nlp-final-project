@@ -1,9 +1,9 @@
 """Product-level retrieval metrics and the chunk-level dedupe they depend on."""
 import pytest
 
-from catalograg.data.schema import QARecord
-from catalograg.evaluation.retrieval import evaluate_retriever
-from catalograg.retrieval.base import Retriever, SearchResult, dedupe_by_product
+from askaboutproducts.data.schema import QARecord
+from askaboutproducts.evaluation.retrieval import evaluate_retriever
+from askaboutproducts.retrieval.base import Retriever, SearchResult, dedupe_by_product
 
 
 def result(chunk_id: str, product_id: str, score: float) -> SearchResult:
@@ -50,7 +50,7 @@ class TestDedupeByProduct:
 
     def test_a_product_is_not_penalized_for_having_many_chunks(self):
         # The gold product sits below two chunks of a single distractor. After
-        # dedupe it must rank 2, not 3 — otherwise a strategy that splits
+        # dedupe it must rank 2 rather than 3. Otherwise a strategy that splits
         # products into more chunks would score worse for that reason alone.
         deduped = dedupe_by_product([
             result("D1::a", "D1", 0.9),

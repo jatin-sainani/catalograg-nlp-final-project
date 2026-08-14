@@ -1,6 +1,6 @@
 import pandas as pd
 
-from catalograg.data.schema import ChunkRecord
+from askaboutproducts.data.schema import ChunkRecord
 
 
 def _present(row: pd.Series, col: str) -> bool:
@@ -9,9 +9,9 @@ def _present(row: pd.Series, col: str) -> bool:
 
 
 def build_field_chunks(df: pd.DataFrame) -> list[ChunkRecord]:
-    """Strategy B: each product yields up to three chunks — title/brand,
-    specifications, description — so a query can match the specific field
-    it's asking about instead of the whole product blob."""
+    """Strategy B: each product yields up to three chunks (title/brand,
+    specifications, description) so a query can match the specific field it is
+    asking about instead of the whole product blob."""
     chunks = []
     for _, row in df.iterrows():
         pid = row["product_id"]

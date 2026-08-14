@@ -1,6 +1,6 @@
 import pandas as pd
 
-from catalograg.data.schema import ChunkRecord
+from askaboutproducts.data.schema import ChunkRecord
 
 FIELD_LABELS = [
     ("title", "Title"),

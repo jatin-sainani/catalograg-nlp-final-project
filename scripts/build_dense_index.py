@@ -4,7 +4,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from catalograg.retrieval.dense import DenseRetriever
+from askaboutproducts.retrieval.dense import DenseRetriever
 
 SANITY_QUERIES = [
     "earphones that connect without a cable",

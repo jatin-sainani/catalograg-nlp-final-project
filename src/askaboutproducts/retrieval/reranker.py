@@ -1,6 +1,6 @@
 from sentence_transformers import CrossEncoder
 
-from catalograg.retrieval.base import Retriever, SearchResult
+from askaboutproducts.retrieval.base import Retriever, SearchResult
 
 DEFAULT_RERANKER = "cross-encoder/ms-marco-MiniLM-L-6-v2"
 

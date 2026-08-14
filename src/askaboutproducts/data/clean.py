@@ -6,8 +6,8 @@ import pandas as pd
 # The KDD Cup 2023 / Amazon-M2 products file encodes missing price as this exact
 # sentinel value rather than leaving the cell blank. Confirmed by inspection:
 # ~19% of categorized UK rows carry this literal value across wildly different
-# product types (yogurt, bike mudguards, video games), which is only explicable
-# as a missing-value placeholder, not a real price.
+# product types (yogurt, bike mudguards, video games), which only makes sense
+# if it is a missing-value placeholder rather than a real price.
 PRICE_MISSING_SENTINEL = 40000000.07
 
 TEXT_FIELDS = ["title", "brand", "color", "size", "model", "material", "author", "desc"]

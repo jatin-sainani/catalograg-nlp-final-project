@@ -1,4 +1,4 @@
-from catalograg.retrieval.base import Retriever, SearchResult
+from askaboutproducts.retrieval.base import Retriever, SearchResult
 
 
 class HybridRetriever(Retriever):

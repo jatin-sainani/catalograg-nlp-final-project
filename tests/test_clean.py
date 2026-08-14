@@ -4,7 +4,7 @@ data-quality findings the corpus statistics depend on.
 import numpy as np
 import pandas as pd
 
-from catalograg.data.clean import (
+from askaboutproducts.data.clean import (
     PRICE_MISSING_SENTINEL,
     assign_category,
     clean_price,

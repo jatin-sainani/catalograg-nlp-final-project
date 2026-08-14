@@ -1,7 +1,7 @@
 [project]
-name = "catalograg"
+name = "askaboutproducts"
 version = "0.1.0"
-description = "CatalogRAG: retrieval-augmented QA over a product catalog subset of Amazon-M2"
+description = "AskAboutProducts: retrieval-augmented QA over a product catalog subset of Amazon-M2"
 requires-python = ">=3.11,<3.13"
 dependencies = [
     "pandas>=2.2",

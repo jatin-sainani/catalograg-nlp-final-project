@@ -1,7 +1,7 @@
 import pandas as pd
 
-from catalograg.chunking.whole_product import render_whole_product_text
-from catalograg.data.schema import ChunkRecord
+from askaboutproducts.chunking.whole_product import render_whole_product_text
+from askaboutproducts.data.schema import ChunkRecord
 
 DEFAULT_TOKENIZER_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 

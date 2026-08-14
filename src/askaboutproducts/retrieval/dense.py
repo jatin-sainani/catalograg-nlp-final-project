@@ -5,12 +5,12 @@ import faiss
 import numpy as np
 from sentence_transformers import SentenceTransformer
 
-from catalograg.data.schema import ChunkRecord
-from catalograg.retrieval.base import Retriever, SearchResult
-from catalograg.retrieval.bm25 import load_chunks
+from askaboutproducts.data.schema import ChunkRecord
+from askaboutproducts.retrieval.base import Retriever, SearchResult
+from askaboutproducts.retrieval.bm25 import load_chunks
 
-# Document/model-specific prefix requirements — BGE expects a query-side
-# instruction prefix, MiniLM expects none. Get this wrong and retrieval
+# Document/model-specific prefix requirements. BGE expects a query-side
+# instruction prefix and MiniLM expects none. Get this wrong and retrieval
 # quality silently degrades.
 EMBEDDING_MODELS = {
     "minilm": {

@@ -1,5 +1,5 @@
-from catalograg.data.schema import QARecord
-from catalograg.retrieval.base import Retriever, dedupe_by_product
+from askaboutproducts.data.schema import QARecord
+from askaboutproducts.retrieval.base import Retriever, dedupe_by_product
 
 RECALL_KS = [1, 3, 5, 10, 20]
 

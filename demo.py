@@ -1,7 +1,6 @@
-"""Standalone entry point for CatalogRAG.
+"""Standalone entry point for AskAboutProducts.
 
-Runs three things in order, skipping any stage whose inputs are missing and
-saying why:
+Runs three stages in order and skips any stage whose inputs are missing:
 
   1. the evaluation results behind the reported tables (needs data/qa/ only),
   2. live BM25 retrieval over the 12k-product catalog (needs data/processed/),
@@ -10,12 +9,11 @@ saying why:
     python demo.py                      everything the machine can support
     python demo.py --mode results       stored results only
     python demo.py --mode retrieval     stored results + live retrieval
-    python demo.py --mode full          also generate answers (~1GB download)
+    python demo.py --mode full          also generate answers (1GB download)
     python demo.py --question "..."     run one ad-hoc query
 
-This is the non-interactive run, and it needs no downloads. For typing
-questions and comparing retrieval configurations side by side in a browser,
-use the Streamlit app instead: streamlit run app/streamlit_app.py
+For typing questions and comparing retrieval configurations side by side in a
+browser, use the Streamlit app: streamlit run app/streamlit_app.py
 """
 import argparse
 import csv
@@ -91,13 +89,12 @@ def show_stored_results():
             hits = sum(1 for r in subset if r["correct"].strip().lower() in ("true", "1"))
             line += f"{hits / len(subset):>10.2f}" if subset else f"{'-':>10}"
         print(line)
-    print("\nReranking gives the best retrieval and the worst generation accuracy.")
-    print("The oracle row is the generator's ceiling with retrieval removed entirely.")
+    print("\nThe oracle row is the generator's ceiling with retrieval removed.")
 
 
 def build_retriever():
     """Builds BM25 over the whole-product corpus. Takes about a second."""
-    from catalograg.retrieval.bm25 import BM25Retriever
+    from askaboutproducts.retrieval.bm25 import BM25Retriever
 
     print(f"building BM25 over {CORPUS.name} (k1={BM25_K1}, b={BM25_B}) ...")
     return BM25Retriever.from_jsonl(str(CORPUS), k1=BM25_K1, b=BM25_B)
@@ -113,7 +110,7 @@ def sample_questions(questions, per_type=1):
 
 
 def show_live_retrieval(retriever, questions):
-    from catalograg.retrieval.base import dedupe_by_product
+    from askaboutproducts.retrieval.base import dedupe_by_product
 
     rule("Live retrieval")
     for q in sample_questions(questions):
@@ -139,12 +136,12 @@ def show_live_retrieval(retriever, questions):
 
 
 def generator_is_cached():
-    """True if the Qwen weights are already downloaded, so a bare run of this
-    script never starts a ~1GB download unasked."""
+    """True if the Qwen weights are already downloaded. Checked so that a plain
+    run of this script does not start a 1GB download on its own."""
     try:
         from huggingface_hub import try_to_load_from_cache
 
-        from catalograg.generation.answer import DEFAULT_GENERATOR_MODEL
+        from askaboutproducts.generation.answer import DEFAULT_GENERATOR_MODEL
 
         return isinstance(
             try_to_load_from_cache(DEFAULT_GENERATOR_MODEL, "config.json"), str
@@ -156,8 +153,8 @@ def generator_is_cached():
 def show_live_generation(retriever, questions, limit=3):
     # Imported here: loading torch costs a few seconds and the other modes
     # have no use for it.
-    from catalograg.evaluation.generation import score_answer
-    from catalograg.generation.answer import Generator, contexts_from_results
+    from askaboutproducts.evaluation.generation import score_answer
+    from askaboutproducts.generation.answer import Generator, contexts_from_results
 
     rule("Live generation (Qwen2.5-0.5B-Instruct, CPU, greedy)")
     print("loading generator ...")
@@ -175,7 +172,7 @@ def show_live_generation(retriever, questions, limit=3):
 
 
 def answer_one_question(retriever, question, use_generator):
-    from catalograg.retrieval.base import dedupe_by_product
+    from askaboutproducts.retrieval.base import dedupe_by_product
 
     rule(f"Query: {question}")
     results = dedupe_by_product(retriever.retrieve(question, 5))
@@ -184,10 +181,9 @@ def answer_one_question(retriever, question, use_generator):
         print(f"  {r.product_id}  score={r.score:6.2f}  {snippet}")
 
     if not use_generator:
-        print("\n(retrieved evidence only; add --mode full to generate an answer)")
-        return
+        return  # main() reports that generation was skipped
 
-    from catalograg.generation.answer import Generator, contexts_from_results
+    from askaboutproducts.generation.answer import Generator, contexts_from_results
 
     print("\nloading generator ...")
     generator = Generator()
@@ -196,16 +192,15 @@ def answer_one_question(retriever, question, use_generator):
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Run CatalogRAG end to end.")
+    parser = argparse.ArgumentParser(description="Run AskAboutProducts end to end.")
     parser.add_argument(
         "--mode", choices=["auto", "results", "retrieval", "full"], default="auto"
     )
     parser.add_argument("--question", help="run one ad-hoc query instead of the samples")
     args = parser.parse_args()
 
-    print("CatalogRAG - retrieval-augmented QA over a 12,000-product Amazon-M2 subset")
+    print("AskAboutProducts - retrieval-augmented QA over a 12,000-product Amazon-M2 subset")
 
-    skipped = []
     show_stored_results()
 
     wants_retrieval = args.mode in ("auto", "retrieval", "full") or args.question
@@ -221,13 +216,7 @@ def main() -> int:
 
     retriever = build_retriever()
     questions = load_test_questions()
-
     use_generator = args.mode == "full" or (args.mode == "auto" and generator_is_cached())
-    if args.mode == "auto" and not use_generator:
-        skipped.append(
-            "answer generation - run 'python demo.py --mode full' to download "
-            "Qwen2.5-0.5B (~1GB) and generate answers"
-        )
 
     if args.question:
         answer_one_question(retriever, args.question, use_generator)
@@ -236,10 +225,9 @@ def main() -> int:
         if use_generator:
             show_live_generation(retriever, questions)
 
-    if skipped:
-        rule("Skipped")
-        for item in skipped:
-            print(f"  {item}")
+    if not use_generator:
+        print("\nSkipped answer generation. Run 'python demo.py --mode full' to")
+        print("download Qwen2.5-0.5B (1GB) and generate answers.")
     print()
     return 0
 

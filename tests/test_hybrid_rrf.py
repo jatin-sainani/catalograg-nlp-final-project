@@ -1,8 +1,8 @@
 """Reciprocal Rank Fusion, the hybrid retriever's fusion rule."""
 import pytest
 
-from catalograg.retrieval.base import Retriever, SearchResult
-from catalograg.retrieval.hybrid import HybridRetriever
+from askaboutproducts.retrieval.base import Retriever, SearchResult
+from askaboutproducts.retrieval.hybrid import HybridRetriever
 
 
 def result(chunk_id: str, score: float = 1.0) -> SearchResult:

@@ -4,7 +4,7 @@ Every reported generation accuracy comes out of score_answer, so these tests
 pin the behaviour that is actually implemented. Several cases use the real
 prediction/reference strings from data/qa/results/generation_*.csv.
 """
-from catalograg.evaluation.generation import (
+from askaboutproducts.evaluation.generation import (
     exact_match,
     is_abstention,
     numeric_equality,
@@ -12,7 +12,7 @@ from catalograg.evaluation.generation import (
     score_answer,
     token_f1,
 )
-from catalograg.generation.prompts import ABSTENTION_TEXT
+from askaboutproducts.generation.prompts import ABSTENTION_TEXT
 
 
 class TestParseAnswerValue:

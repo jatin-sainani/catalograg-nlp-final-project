@@ -2,9 +2,9 @@
 verification. This script never invents facts outside the given record and
 flags anything it cannot ground for rejection.
 
-This is a *drafting* aid, not an oracle: every question it writes still needs
-a human pass — both authors review and edit every draft before the set is
-locked — to catch subtly wrong or leaked-wording questions.
+This is a drafting aid. Every question it writes still needs a human pass to
+catch subtly wrong or leaked wording, so both authors review and edit every
+draft before the set is locked.
 """
 import argparse
 import json
@@ -16,7 +16,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from catalograg.data.schema import QARecord
+from askaboutproducts.data.schema import QARecord
 
 RANDOM_SEED = 42
 
@@ -90,10 +90,11 @@ def draft_description_lookup(row) -> list[QARecord]:
 
 
 def draft_comparison(df: pd.DataFrame, rng: random.Random) -> list[QARecord]:
-    """Two same-brand products compared by price — a genuine multi-product
-    question, so both product IDs are marked relevant. Skips pairs whose
-    8-word title prefixes collide (typically color/size variants of the same
-    listing), since that produces an ambiguous "between X and X" question."""
+    """Two same-brand products compared by price. This is a genuine
+    multi-product question, so both product IDs are marked relevant. Skips
+    pairs whose 8-word title prefixes collide (typically color/size variants of
+    the same listing), since that produces an ambiguous "between X and X"
+    question."""
     out = []
     for brand, group in df.groupby("brand"):
         if brand is None or len(group) < 2 or group["price"].isna().sum() > 0:
@@ -130,8 +131,8 @@ def draft_comparison(df: pd.DataFrame, rng: random.Random) -> list[QARecord]:
 
 
 def draft_unanswerable(df: pd.DataFrame, rng: random.Random, n: int) -> list[QARecord]:
-    """Questions about attributes NOT present in the record, or facts the
-    catalog can't support — these are what measure abstention."""
+    """Questions about attributes not present in the record, or facts the
+    catalog cannot support. These are the questions that measure abstention."""
     out = []
     rows = df.sample(n=min(n * 3, len(df)), random_state=42).to_dict("records")
     unsupported_questions = [
@@ -181,7 +182,7 @@ def main(products_path: str, out_path: str, n_target: int) -> None:
     df = pd.read_parquet(products_path)
     rng = random.Random(RANDOM_SEED)
 
-    # Explicit per-type quotas rather than pooling everything and truncating —
+    # Explicit per-type quotas rather than pooling everything and truncating.
     # attribute_lookup drafts vastly outnumber comparison/unanswerable ones per
     # product, so a naive shuffle-and-cut leaves almost no comparison or
     # unanswerable questions (observed: 139/8/1/2 on first attempt).
@@ -229,7 +230,7 @@ def main(products_path: str, out_path: str, n_target: int) -> None:
     with open(out_path, "w", encoding="utf-8") as f:
         for d in deduped:
             f.write(d.model_dump_json() + "\n")
-    print(f"drafted {len(deduped)} questions -> {out_path} (UNVERIFIED — needs human review pass)")
+    print(f"drafted {len(deduped)} questions -> {out_path} (UNVERIFIED, needs human review pass)")
     by_type = {}
     for d in deduped:
         by_type[d.question_type] = by_type.get(d.question_type, 0) + 1

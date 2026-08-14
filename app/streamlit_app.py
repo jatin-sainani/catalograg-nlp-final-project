@@ -13,13 +13,13 @@ import streamlit as st
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
-from catalograg.generation.answer import Generator, contexts_from_results  # noqa: E402
+from askaboutproducts.generation.answer import Generator, contexts_from_results  # noqa: E402
 from evaluate_retrieval import build_retriever  # noqa: E402
 
 CONFIG_DIR = Path(__file__).resolve().parents[1] / "configs" / "experiments"
 
-st.set_page_config(page_title="CatalogRAG", layout="wide")
-st.title("CatalogRAG — retrieval-augmented product QA")
+st.set_page_config(page_title="AskAboutProducts", layout="wide")
+st.title("AskAboutProducts: retrieval-augmented product QA")
 
 
 @st.cache_resource

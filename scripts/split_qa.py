@@ -2,9 +2,9 @@
 test (one-time final reporting). The test set is used once, for final
 reporting, and never for tuning.
 
-The shuffle is seeded, so re-running this on the same input reproduces the
-same split — the result CSVs in data/qa/results/ are keyed by question_id and
-stay valid only as long as that holds.
+The shuffle is seeded, so re-running this on the same input reproduces the same
+split. The result CSVs in data/qa/results/ are keyed by question_id and stay
+valid only as long as that holds.
 """
 import argparse
 import json

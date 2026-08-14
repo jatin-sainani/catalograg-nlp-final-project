@@ -17,12 +17,12 @@ FAISS_DIR = Path(__file__).resolve().parents[1] / "indexes" / "faiss"
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from catalograg.data.schema import QARecord
-from catalograg.evaluation.retrieval import evaluate_retriever
-from catalograg.retrieval.bm25 import BM25Retriever
-from catalograg.retrieval.dense import DenseRetriever
-from catalograg.retrieval.hybrid import HybridRetriever
-from catalograg.retrieval.reranker import RerankingRetriever
+from askaboutproducts.data.schema import QARecord
+from askaboutproducts.evaluation.retrieval import evaluate_retriever
+from askaboutproducts.retrieval.bm25 import BM25Retriever
+from askaboutproducts.retrieval.dense import DenseRetriever
+from askaboutproducts.retrieval.hybrid import HybridRetriever
+from askaboutproducts.retrieval.reranker import RerankingRetriever
 
 CHUNK_PATHS = {
     "whole": "data/processed/corpus_whole.jsonl",

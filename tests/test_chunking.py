@@ -4,9 +4,9 @@ The shared invariant worth protecting is that all three cover every product:
 if one silently dropped products, the Stage 1 comparison would not be measuring
 chunking at all.
 """
-from catalograg.chunking.field_based import build_field_chunks
-from catalograg.chunking.fixed_length import build_fixed_length_chunks
-from catalograg.chunking.whole_product import (
+from askaboutproducts.chunking.field_based import build_field_chunks
+from askaboutproducts.chunking.fixed_length import build_fixed_length_chunks
+from askaboutproducts.chunking.whole_product import (
     build_whole_product_chunks,
     render_whole_product_text,
 )

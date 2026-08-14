@@ -4,7 +4,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from catalograg.retrieval.bm25 import BM25Retriever
+from askaboutproducts.retrieval.bm25 import BM25Retriever
 
 SANITY_QUERIES = [
     "wireless bluetooth headphones",

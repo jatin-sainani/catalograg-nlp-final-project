@@ -1,8 +1,9 @@
 """Builds data/processed/products.parquet.
 
 Filters Amazon-M2 to one English locale (UK) and three keyword-derived
-categories (electronics, kitchen, toys_games — this raw file has no category
-column), cleans it, and samples down to a ~12k-product experimental corpus.
+categories (electronics, kitchen, toys_games), cleans it, and samples down to a
+12k-product experimental corpus. The raw file has no category column, so the
+categories are derived by keyword matching on the title.
 """
 import argparse
 import sys
@@ -12,14 +13,14 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from catalograg.data.clean import (
+from askaboutproducts.data.clean import (
     assign_category,
     clean_price,
     drop_exact_duplicates,
     has_minimum_attributes,
     normalize_text_fields,
 )
-from catalograg.data.load import load_raw_products
+from askaboutproducts.data.load import load_raw_products
 
 LOCALE = "UK"
 CATEGORY_SAMPLE_SIZES = {"electronics": 5000, "kitchen": 4000, "toys_games": 3000}

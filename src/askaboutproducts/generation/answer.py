@@ -1,8 +1,8 @@
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-from catalograg.generation.prompts import build_messages
-from catalograg.retrieval.base import SearchResult
+from askaboutproducts.generation.prompts import build_messages
+from askaboutproducts.retrieval.base import SearchResult
 
 DEFAULT_GENERATOR_MODEL = "Qwen/Qwen2.5-0.5B-Instruct"
 

@@ -12,10 +12,10 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from catalograg.chunking.field_based import build_field_chunks
-from catalograg.chunking.fixed_length import build_fixed_length_chunks
-from catalograg.chunking.whole_product import build_whole_product_chunks
-from catalograg.data.schema import ChunkRecord
+from askaboutproducts.chunking.field_based import build_field_chunks
+from askaboutproducts.chunking.fixed_length import build_fixed_length_chunks
+from askaboutproducts.chunking.whole_product import build_whole_product_chunks
+from askaboutproducts.data.schema import ChunkRecord
 
 
 def write_jsonl(chunks: list[ChunkRecord], path: str) -> None:

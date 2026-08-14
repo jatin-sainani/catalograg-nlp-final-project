@@ -1,5 +1,5 @@
 """Prompt construction."""
-from catalograg.generation.prompts import (
+from askaboutproducts.generation.prompts import (
     ABSTENTION_TEXT,
     SYSTEM_PROMPT,
     build_messages,

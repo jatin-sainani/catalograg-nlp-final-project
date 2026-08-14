@@ -4,8 +4,8 @@ import re
 
 from rank_bm25 import BM25Okapi
 
-from catalograg.data.schema import ChunkRecord
-from catalograg.retrieval.base import Retriever, SearchResult
+from askaboutproducts.data.schema import ChunkRecord
+from askaboutproducts.retrieval.base import Retriever, SearchResult
 
 _TOKEN_RE = re.compile(r"[a-z0-9]+")
 

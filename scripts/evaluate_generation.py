@@ -20,15 +20,15 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from catalograg.data.schema import QARecord
-from catalograg.evaluation.generation import score_answer
-from catalograg.generation.answer import Generator, contexts_from_results
-from catalograg.retrieval.base import SearchResult
+from askaboutproducts.data.schema import QARecord
+from askaboutproducts.evaluation.generation import score_answer
+from askaboutproducts.generation.answer import Generator, contexts_from_results
+from askaboutproducts.retrieval.base import SearchResult
 from evaluate_retrieval import build_retriever, load_qa  # noqa: E402 (sys.path set above)
 
 
 def oracle_contexts(question: QARecord, products: pd.DataFrame) -> list[dict]:
-    from catalograg.chunking.whole_product import render_whole_product_text
+    from askaboutproducts.chunking.whole_product import render_whole_product_text
 
     contexts = []
     for pid in question.relevant_product_ids:
