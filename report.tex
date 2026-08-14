@@ -692,8 +692,11 @@ generation, evaluation). \texttt{scripts/} contains one script per pipeline
 stage. \texttt{configs/experiments/} contains one JSON file per experiment
 configuration referenced in Tables~\ref{tab:stage1}--\ref{tab:generation}.
 \texttt{data/qa/} contains the QA set and every per-question result CSV
-underlying the tables and examples in this paper. \texttt{app/} contains an
-interactive Streamlit demo.
+underlying the tables and examples in this paper, and \texttt{data/processed/}
+contains the cleaned corpus, both of which are included with the submission.
+\texttt{app/} contains an interactive Streamlit demo and \texttt{tests/}
+contains the unit tests. \texttt{demo.py} at the repository root is a
+standalone entry point that runs the system end to end.
 
 \subsection{Setup}
 \begin{verbatim}
@@ -701,6 +704,21 @@ python -m venv .venv
 source .venv/bin/activate
 pip install -e .
 \end{verbatim}
+
+\subsection{Quickest Way to Run}
+\begin{verbatim}
+python demo.py
+pytest
+\end{verbatim}
+Neither command needs network access or a model download. \texttt{demo.py}
+prints the evaluation results behind the tables in Section V, then builds a
+BM25 index over the included corpus and runs live retrieval on sample test
+questions, reporting the rank at which the correct product was found. If
+Qwen2.5-0.5B is already in the local Hugging Face cache it also generates
+answers; otherwise it reports that it skipped that stage rather than starting
+a 1GB download. Pass \texttt{--mode full} to opt into the download, or
+\texttt{--question} followed by a question in quotes to ask something else.
+The test suite requires no corpus, no indexes and no network.
 
 \subsection{Reproducing the Pipeline}
 \begin{verbatim}
