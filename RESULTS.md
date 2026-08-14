@@ -13,7 +13,7 @@ dev and 117 test.
 ## QA verification
 
 All 147 drafted questions were reviewed by hand against their source product
-record before evaluation, each marked OK, EDIT or REJECT in
+record, each marked OK, EDIT or REJECT in
 `data/qa/review_sheet.csv`. The pass found one systematic problem. The
 question-drafting template refers to a product as "the {brand} {title}", but
 many catalog titles already begin with the brand, so 44 attribute-lookup
@@ -23,11 +23,13 @@ question's surface wording. No question was rejected, since every draft was
 answerable and unambiguous once the wording was cleaned up. The resulting
 locked set is `data/qa/verified_questions.jsonl`.
 
-The result CSVs below were produced before that correction, on the wording in
-`data/qa/draft_questions.jsonl`, which is kept alongside the verified set for
-that reason. The corrections left every reference answer and target product
-untouched, so the reported metrics are treated as equivalent to what the
-verified wording would produce.
+The review ran after the evaluation runs. The result CSVs below were produced
+before the correction, on the wording in `data/qa/draft_questions.jsonl`, which
+is kept alongside the verified set for that reason. The corrections left every
+reference answer and target product untouched, but question wording is an input
+to both retrieval and generation, and the pipeline was not re-run on the
+corrected set. Every number below is a result on the drafted wording rather than
+on the verified wording.
 
 ## Data cleaning findings
 

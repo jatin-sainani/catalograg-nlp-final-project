@@ -37,9 +37,10 @@ configurations. An oracle-context control (the generator given the exactly
 correct product with no retrieval involved) tops out at only 0.735
 accuracy, indicating that a substantial share of end-to-end error traces
 back to the small local generator rather than to retrieval. The full
-147-question QA set was human-verified before final evaluation; the
-verification pass corrected a systematic wording artifact in 44 questions
-and rejected none.
+147-question QA set was verified by hand, a pass that corrected a
+systematic wording artifact in 44 questions and rejected none. The results
+reported here were produced on the pre-verification wording and were not
+re-run against the corrected set.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -241,8 +242,8 @@ silently corrupts a catalog dataset: a placeholder price value disguised
 as a real one, and duplicate listings under different product IDs.
 
 \textit{QA validation.} Every question is checked by hand against its
-source product record before it is used for evaluation, described in
-Section~\ref{sec:verification}.
+source product record, described in Section~\ref{sec:verification}. That
+pass ran after the evaluation runs reported here.
 
 \textit{Retrieval validation.} Recall@k and MRR are computed at the
 product level rather than the chunk level, with multiple chunks belonging
@@ -360,8 +361,8 @@ Test & 117 & Final, one-time reporting \\
 
 \subsection{Human Verification}
 \label{sec:verification}
-All 147 drafted questions were reviewed by hand before final evaluation,
-each marked OK, EDIT, or REJECT against its source product record. This
+All 147 drafted questions were reviewed by hand, each marked OK, EDIT, or
+REJECT against its source product record. This
 pass caught a systematic artifact in the question-drafting template: the
 template refers to a product as ``the \{brand\} \{title\},'' but many
 titles already begin with the brand name, so 44 attribute-lookup questions
@@ -372,9 +373,11 @@ the question's surface wording; the reference answer and target product for
 every question stayed exactly as drafted. No question was rejected: every
 drafted question was answerable and unambiguous once the wording was
 cleaned up. Table~\ref{tab:qatypes} and Table~\ref{tab:split} describe this
-verified set.
+verified set. The evaluation runs in Section~\ref{sec:results} used the
+drafted wording and were not repeated on the corrected set.
 
 \section{Results}
+\label{sec:results}
 
 Retrieval is scored with Recall@k ($k \in \{1,3,5,10,20\}$) and Mean
 Reciprocal Rank (MRR), both computed at the product level, on the 100
@@ -620,12 +623,14 @@ what let us separate generator error from retrieval error, without it the
 retrieval.
 
 \subsection{Shortcomings and Challenges}
-The tables in Section~\ref{sec:discussion} were computed before the
+The tables in Section~\ref{sec:results} were computed before the
 verification pass in Section~\ref{sec:verification} corrected 44 questions'
 surface wording. Those corrections left every reference answer and target
-product exactly as they were, so we treat the reported metrics as
-equivalent to what the verified wording would produce, without re-running
-the full pipeline to confirm it. Our template-drafted questions also still leak brand and title
+product exactly as they were, but question wording is an input to both
+retrieval and generation, and we did not re-run the pipeline on the
+corrected set. Every number we report is therefore a result on the drafted
+wording rather than on the verified wording, and we make no claim that the
+two would agree. Our template-drafted questions also still leak brand and title
 fragments into the question text itself, which we believe partly explains
 BM25's strong Stage 2 performance relative to dense retrieval; a fairer
 comparison would paraphrase questions further from the source fields. We

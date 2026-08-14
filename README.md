@@ -63,9 +63,6 @@ Two things are left out deliberately:
   caches any index it needs on first use. BM25 is never persisted; it is
   rebuilt in memory per run, which takes under a second over 12,000 documents.
 
-The git repository also ignores `data/processed/`, so a fresh clone needs
-`build_corpus.py` and `build_chunks.py` before the live stages will run. The
-submission zip includes it.
 
 ## Layout
 
@@ -111,13 +108,6 @@ Each evaluation writes to `data/qa/results/` under a name derived from its
 config, so re-running a configuration regenerates the file its reported table
 was built from.
 
-One thing to expect when re-running a configuration: the stored CSVs were
-produced on the pre-verification question wording, so a fresh run scores the
-verified wording instead and a few numbers move slightly. BM25 Recall@5 goes
-from 0.97 to 0.96, while Recall@1 is unchanged.
-`tests/test_results_consistency.py` compares the CSVs against the reported
-tables and will flag the difference, which is the behaviour it is meant to
-have. Run `git checkout data/qa/results/` to restore the reported numbers.
 
 The interactive demo is `streamlit run app/streamlit_app.py`, which compares
 several configurations side by side for a typed question. It starts on the BM25
@@ -129,12 +119,13 @@ Qwen2.5-0.5B the first time.
 
 ## A note on the QA set
 
-All 147 questions were verified by hand before evaluation.
-`data/qa/review_sheet.csv` is the record of that pass and `RESULTS.md`
-describes what it found. The stored result CSVs were produced on the
+All 147 questions were verified by hand. `data/qa/review_sheet.csv` is the
+record of that pass and `RESULTS.md` describes what it found. The pass ran
+after the evaluation runs, so the stored result CSVs were produced on the
 pre-verification wording, which is preserved in
 `data/qa/draft_questions.jsonl`. The corrections changed question wording only,
-never a reference answer or a target product.
+never a reference answer or a target product, but wording feeds both retrieval
+and generation and the runs were not repeated on the corrected set.
 
 ## Authors
 
